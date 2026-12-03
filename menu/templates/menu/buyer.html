@@ -560,14 +560,15 @@
                 }
             }
                 .login-btn {
-                    background: var(--rose);
-                    color: white !important;
-                    padding: 11px 25px;
-                    border-radius: 30px;
-                    text-decoration: none;
-                    font-weight: 800;
-                    border: none;
-            }
+    background: var(--rose);
+    color: white !important;
+    padding: 11px 25px;
+    border-radius: 30px;
+    border: none;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    cursor: pointer;
+}
     </style>
 </head>
 
@@ -582,7 +583,7 @@
             <a href="#categories">Categories</a>
             <a href="#popular">Explore Food</a>
             <a href="#subscriptions">Subscriptions</a>
-<a href="#choose" class="login-btn">🛒 My Cart</a> 
+            <button type="button" onclick="openSignup()" class="login-btn">🛒 My Cart</button>
         </div>
     </nav>
 

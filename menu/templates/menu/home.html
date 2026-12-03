@@ -1,0 +1,569 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Tapaulicious | Homemade Goodness</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --rose: #DE7272;
+            --peach: #FFCA88;
+            --yellow: #FFF6A9;
+            --mint: #B4E4D6;
+            --cream: #FFFCF8;
+            --dark: #403737;
+            --muted: #827777;
+            --white: #FFFFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--cream);
+            color: var(--dark);
+        }
+
+        /* NAVBAR */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 8%;
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--rose);
+        }
+
+        .logo span {
+            color: var(--dark);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 800;
+        }
+
+        .nav-links a:hover {
+            color: var(--rose);
+        }
+
+        .login-btn {
+            background: var(--rose);
+            color: white !important;
+            padding: 11px 25px;
+            border-radius: 30px;
+        }
+
+        /* HERO */
+        .hero {
+            padding: 85px 8%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 50px;
+            background: var(--yellow);
+        }
+
+        .hero-content {
+            max-width: 560px;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            background: white;
+            color: var(--rose);
+            padding: 9px 20px;
+            border-radius: 30px;
+            font-weight: 900;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 {
+            font-size: clamp(42px, 5vw, 66px);
+            line-height: 1.1;
+            font-weight: 900;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 span {
+            color: var(--rose);
+        }
+
+        .hero p {
+            color: #685d56;
+            font-size: 17px;
+            line-height: 1.8;
+            margin-bottom: 28px;
+        }
+
+        .hero-btn {
+            display: inline-block;
+            background: var(--rose);
+            color: white;
+            text-decoration: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-weight: 900;
+            transition: 0.3s;
+        }
+
+        .hero-btn:hover {
+            background: #c65d5d;
+            transform: translateY(-3px);
+        }
+
+        .hero-image {
+            width: 420px;
+            height: 380px;
+            object-fit: cover;
+
+            border: 10px solid white;
+            border-radius: 45% 55% 35% 65% / 45% 40% 60% 55%;
+
+            box-shadow: 12px 15px 0px #FFCA88;
+
+            transform: rotate(3deg);
+            transition: 0.4s ease;
+        }
+
+        .hero-image:hover {
+            transform: rotate(0deg) scale(1.03);
+        }
+        /* CHOOSE ROLE */
+        .choose-section {
+            padding: 85px 8%;
+            text-align: center;
+        }
+
+        .section-tag {
+            color: var(--rose);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 13px;
+        }
+
+        .section-title {
+            font-size: 38px;
+            font-weight: 900;
+            margin: 12px 0;
+        }
+
+        .section-description {
+            color: var(--muted);
+            font-size: 16px;
+            margin-bottom: 45px;
+        }
+
+        .role-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            max-width: 1000px;
+            margin: auto;
+            text-align: left;
+        }
+
+        .role-card {
+            padding: 38px;
+            border-radius: 25px;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: 0.3s;
+        }
+
+        .role-card:hover {
+            transform: translateY(-8px);
+        }
+
+        .buyer-card {
+            background: var(--yellow);
+        }
+
+        .seller-card {
+            background: var(--mint);
+        }
+
+        .role-icon {
+            font-size: 55px;
+            margin-bottom: 15px;
+        }
+
+        .role-card h3 {
+            font-size: 29px;
+            font-weight: 900;
+            margin-bottom: 12px;
+        }
+
+        .role-card p {
+            color: #685d56;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .role-card ul {
+            list-style: none;
+            margin-bottom: 28px;
+        }
+
+        .role-card li {
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .role-btn {
+            display: inline-block;
+            background: var(--rose);
+            color: white;
+            text-decoration: none;
+            padding: 13px 25px;
+            border-radius: 30px;
+            font-weight: 900;
+            text-align: center;
+            width: fit-content;
+            transition: 0.3s;
+        }
+
+        .role-btn:hover {
+            background: #c65d5d;
+        }
+
+        /* ABOUT */
+        .about-section {
+            background: #FFF0E8;
+            padding: 75px 8%;
+            text-align: center;
+        }
+
+        .about-section p {
+            max-width: 750px;
+            margin: 15px auto 0;
+            line-height: 1.9;
+            color: #685d56;
+            font-size: 17px;
+        }
+
+        /* HOW IT WORKS */
+        .steps-section {
+            padding: 80px 8%;
+            text-align: center;
+        }
+
+        .steps-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .step-card {
+            background: white;
+            padding: 30px 20px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.04);
+        }
+
+        .step-number {
+            width: 55px;
+            height: 55px;
+            display: grid;
+            place-items: center;
+            background: var(--peach);
+            border-radius: 50%;
+            margin: 0 auto 18px;
+            font-size: 23px;
+            font-weight: 900;
+        }
+
+        .step-card h3 {
+            margin-bottom: 10px;
+        }
+
+        .step-card p {
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        /* CTA */
+        .cta {
+            background: var(--peach);
+            text-align: center;
+            padding: 65px 8%;
+        }
+
+        .cta h2 {
+            font-size: 36px;
+            font-weight: 900;
+            margin-bottom: 12px;
+        }
+
+        .cta p {
+            margin-bottom: 25px;
+        }
+
+        /* FOOTER */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 35px 8%;
+            text-align: center;
+        }
+
+        footer .logo {
+            margin-bottom: 10px;
+        }
+
+        footer p {
+            color: #ddd;
+            margin-top: 8px;
+        }
+
+        /* MOBILE */
+        @media (max-width: 768px) {
+            nav {
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            .nav-links {
+                gap: 15px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .hero {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .hero-image {
+                width: 90%;
+                height: 300px;
+            }
+
+            .role-container,
+            .steps-container {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav>
+        <div class="logo">Tapau<span>licious.</span></div>
+
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#about">About Us</a>
+            <a href="#choose">Get Started</a>
+            <a href="#how">How It Works</a>
+            <a href="#choose" class="login-btn">Join Us</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <header class="hero" id="home">
+
+        <div class="hero-content">
+            <span class="hero-tag">Homemade with Love 💗</span>
+
+            <h1>Good Food,<br><span>Good Mood!</span></h1>
+
+            <p>
+                Discover delicious homemade meals from local cooks
+                or share your own cooking with a community of food lovers.
+                Your next favourite meal is just around the corner!
+            </p>
+
+            <a href="#choose" class="hero-btn">Get Started →</a>
+        </div>
+
+        <img
+            class="hero-image"
+            src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=900"
+            alt="Fresh homemade meal">
+
+    </header>
+
+    <!-- CHOOSE YOUR ROLE -->
+    <section class="choose-section" id="choose">
+
+        <span class="section-tag">Join Our Community</span>
+
+        <h2 class="section-title">What Would You Like To Do?</h2>
+
+        <p class="section-description">
+            Whether you're here to enjoy or share delicious food,
+            there's a place for you!
+        </p>
+
+        <div class="role-container">
+
+            <!-- BUYER -->
+            <div class="role-card buyer-card">
+
+                <div>
+                    <div class="role-icon">🍱</div>
+
+                    <h3>I Want to Buy</h3>
+
+                    <p>
+                        Looking for affordable and delicious homemade
+                        meals? Discover food prepared by local home cooks.
+                    </p>
+
+                    <ul>
+                        <li>✓ Browse homemade food</li>
+                        <li>✓ Order your favourite meals</li>
+                        <li>✓ Subscribe to meal plans</li>
+                        <li>✓ Enjoy convenient ordering</li>
+                    </ul>
+                </div>
+
+                <a href="{% url 'buyer' %}" class="role-btn">Explore Food →</a>
+
+            </div>
+
+            <!-- SELLER -->
+            <div class="role-card seller-card">
+
+                <div>
+                    <div class="role-icon">👩‍🍳</div>
+
+                    <h3>I Want to Sell</h3>
+
+                    <p>
+                        Love cooking? Turn your passion into an opportunity
+                        by sharing your homemade food with others.
+                    </p>
+
+                    <ul>
+                        <li>✓ Share your homemade dishes</li>
+                        <li>✓ Set your own food prices</li>
+                        <li>✓ Receive customer orders</li>
+                        <li>✓ Manage your food listings</li>
+                    </ul>
+                </div>
+
+                <a href="{% url 'seller' %}" class="role-btn">Start Selling →</a>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ABOUT -->
+    <section class="about-section" id="about">
+
+        <span class="section-tag">Our Story</span>
+
+        <h2 class="section-title">About Tapaulicious</h2>
+
+        <p>
+            Tapaulicious connects food lovers with passionate home cooks.
+            We aim to make homemade food more accessible, especially for
+            students who want convenient and affordable meals, while
+            providing home cooks with an opportunity to share their
+            cooking and earn extra income.
+        </p>
+
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="steps-section" id="how">
+
+        <span class="section-tag">Simple & Convenient</span>
+
+        <h2 class="section-title">How It Works</h2>
+
+        <p class="section-description">
+            Getting started with Tapaulicious is easy!
+        </p>
+
+        <div class="steps-container">
+
+            <div class="step-card">
+                <div class="step-number">1</div>
+                <h3>Choose Your Role</h3>
+                <p>Join as a food buyer or a home cook seller.</p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-number">2</div>
+                <h3>Explore & Connect</h3>
+                <p>Discover homemade meals or share your own dishes.</p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-number">3</div>
+                <h3>Enjoy the Experience</h3>
+                <p>Order, subscribe or manage your food business.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+
+        <h2>Good Food Brings Us Together!</h2>
+
+        <p>
+            Be part of the Tapaulicious community today.
+        </p>
+
+        <a href="#choose" class="hero-btn">Join Tapaulicious →</a>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+
+        <div class="logo">Tapaulicious.</div>
+
+        <p>Homemade Goodness, Just for You!</p>
+
+        <p>© 2026 Tapaulicious. All rights reserved.</p>
+
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,285 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Become a Seller | Tapaulicious</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #FFFDF7;
+            color: #444;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 8%;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #DE7272;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #555;
+            margin-left: 25px;
+            font-weight: 600;
+        }
+
+        .hero {
+            background: #FFF6A9;
+            padding: 75px 8%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .hero-content {
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .hero h1 {
+            font-size: 45px;
+            color: #DE7272;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 17px;
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #DE7272;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .hero img {
+            width: 380px;
+            max-width: 100%;
+            border-radius: 25px;
+        }
+
+        .benefits {
+            padding: 65px 8%;
+            text-align: center;
+        }
+
+        .benefits h2,
+        .steps h2 {
+            color: #DE7272;
+            font-size: 32px;
+            margin-bottom: 35px;
+        }
+
+        .benefit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+        }
+
+        .benefit-card {
+            background: white;
+            padding: 30px 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        .benefit-card .emoji {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .benefit-card h3 {
+            color: #DE7272;
+            margin-bottom: 12px;
+        }
+
+        .benefit-card p {
+            line-height: 1.6;
+        }
+
+        .steps {
+            background: #B4E4D6;
+            padding: 65px 8%;
+            text-align: center;
+        }
+
+        .step-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+        }
+
+        .step {
+            background: white;
+            padding: 25px;
+            border-radius: 18px;
+        }
+
+        .step span {
+            display: inline-block;
+            background: #FFCA88;
+            color: #444;
+            padding: 12px 18px;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .cta {
+            padding: 65px 8%;
+            text-align: center;
+        }
+
+        .cta h2 {
+            color: #DE7272;
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .cta p {
+            margin-bottom: 25px;
+        }
+
+        footer {
+            background: #DE7272;
+            color: white;
+            text-align: center;
+            padding: 25px;
+        }
+
+        @media(max-width: 650px) {
+            nav {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav a {
+                margin: 0 8px;
+            }
+
+            .hero h1 {
+                font-size: 34px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">🍴 Tapaulicious</div>
+    <div>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="#benefits">Benefits</a>
+        <a href="#steps">How It Works</a>
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="hero-content">
+        <h1>Turn Your Cooking Into Something More! 👩‍🍳</h1>
+        <p>
+            Love cooking delicious homemade meals?
+            Share your passion, reach hungry customers and earn
+            extra income with Tapaulicious!
+        </p>
+        <a href="#get-started" class="btn">Start Selling Today →</a>
+    </div>
+
+    <img src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=800"
+         alt="Home cooking">
+</section>
+
+<section class="benefits" id="benefits">
+    <h2>Why Sell With Tapaulicious?</h2>
+
+    <div class="benefit-grid">
+        <div class="benefit-card">
+            <div class="emoji">💰</div>
+            <h3>Earn Extra Income</h3>
+            <p>Turn your cooking skills into an opportunity to earn money.</p>
+        </div>
+
+        <div class="benefit-card">
+            <div class="emoji">🏡</div>
+            <h3>Work From Home</h3>
+            <p>Share your homemade food without needing a physical restaurant.</p>
+        </div>
+
+        <div class="benefit-card">
+            <div class="emoji">❤️</div>
+            <h3>Share Your Passion</h3>
+            <p>Let more people enjoy the delicious food you prepare with love.</p>
+        </div>
+    </div>
+</section>
+
+<section class="steps" id="steps">
+    <h2>How Does It Work?</h2>
+
+    <div class="step-grid">
+        <div class="step">
+            <span>1</span>
+            <h3>Create Your Account</h3>
+            <p>Register as a seller on Tapaulicious.</p>
+        </div>
+
+        <div class="step">
+            <span>2</span>
+            <h3>List Your Food</h3>
+            <p>Add your food, prices and available portions.</p>
+        </div>
+
+        <div class="step">
+            <span>3</span>
+            <h3>Receive Orders</h3>
+            <p>Connect with customers and manage their orders.</p>
+        </div>
+
+        <div class="step">
+            <span>4</span>
+            <h3>Start Earning</h3>
+            <p>Prepare delicious meals and grow your business!</p>
+        </div>
+    </div>
+</section>
+
+<section class="cta" id="get-started">
+    <h2>Ready to Share Your Homemade Goodness?</h2>
+    <p>Join our community of home cooks and start your journey today!</p>
+    <a href="#" class="btn">Become a Seller →</a>
+</section>
+
+<footer>
+    <p>© 2026 Tapaulicious. Made with ❤️ for food lovers.</p>
+</footer>
+
+</body>
+</html>

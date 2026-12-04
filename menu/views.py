@@ -81,16 +81,17 @@ def seller_login(request):
 def seller_dashboard(request):
     return render(request, 'menu/seller_dashboard.html')
 
-
-
-
 @login_required
 def seller_addfood(request):
 
-    seller_profile = SellerProfile.objects.get(user=request.user)
+    seller_profile = SellerProfile.objects.filter(
+        user=request.user
+    ).first()
+
+    if seller_profile is None:
+        return redirect('seller_login')
 
     if request.method == 'POST':
-
         food_name = request.POST.get('food_name')
         description = request.POST.get('description')
         category = request.POST.get('category')

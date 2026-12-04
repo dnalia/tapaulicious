@@ -2,8 +2,6 @@ from django.shortcuts import render, redirect
 from .forms import BuyerSignupForm
 # Create your views here.
 
-
-
 def home(request):
     return render(request, 'menu/home.html')
 
@@ -26,3 +24,6 @@ def buyer(request):
 
 def seller(request):
     return render(request, 'menu/seller.html')
+
+def seller_login(request):
+    return render(request, 'menu/seller_login.html')

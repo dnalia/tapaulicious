@@ -560,15 +560,15 @@
                 }
             }
                 .login-btn {
-    background: var(--rose);
-    color: white !important;
-    padding: 11px 25px;
-    border-radius: 30px;
-    border: none;
-    font-family: 'Nunito', sans-serif;
-    font-weight: 800;
-    cursor: pointer;
-}
+                    background: var(--rose);
+                    color: white !important;
+                    padding: 11px 25px;
+                    border-radius: 30px;
+                    border: none;
+                    font-family: 'Nunito', sans-serif;
+                    font-weight: 800;
+                    cursor: pointer;
+                }
     </style>
 </head>
 
@@ -714,16 +714,21 @@
         <p>Homemade Goodness, Just for You!</p>
         <p>© 2026 Tapaulicious. All rights reserved.</p>
     </footer>
-        <!-- BUYER SIGNUP POPUP -->
-        <div class="signup-modal" id="signupModal"
-            {% if signup_open %}style="display: flex;"{% endif %}>
 
-            <div class="signup-box">
+<!-- BUYER SIGNUP POPUP -->
+<div class="signup-modal" id="signupModal"
+    {% if signup_open %}style="display: flex;"{% endif %}>
 
-                <button type="button" class="signup-close"
-                        onclick="closeSignup()">
-                    &times;
-                </button>
+    <div class="signup-box">
+
+        <!-- CLOSE BUTTON -->
+        <button type="button" class="signup-close"
+                onclick="closeSignup()">
+            &times;
+        </button>
+
+            <!-- SIGNUP VIEW -->
+            <div id="signupView">
 
                 <div class="signup-heading">
                     <h2>Create Account</h2>
@@ -809,26 +814,91 @@
 
                 <div class="signup-login">
                     Already have an account?
-                    <a href="#">Log In</a>
+                    <a href="#" onclick="showLogin(event)">Log In</a>
                 </div>
 
             </div>
+            <!-- END SIGNUP VIEW -->
+
+
+            <!-- LOGIN VIEW -->
+            <div id="loginView" style="display: none;">
+
+                <div class="signup-heading">
+                    <h2>Welcome Back!</h2>
+                    <p>Log in to continue enjoying homemade goodness!</p>
+                </div>
+
+                <form method="POST" action="#">
+                    {% csrf_token %}
+
+                    <div class="signup-field">
+                        <label>Username</label>
+                        <input type="text"
+                            name="username"
+                            placeholder="Enter your username"
+                            required>
+                    </div>
+
+                    <div class="signup-field">
+                        <label>Password</label>
+                        <input type="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            required>
+                    </div>
+
+                    <button type="submit" class="signup-submit">
+                        Log In →
+                    </button>
+
+                </form>
+
+                <div class="signup-login">
+                    Don't have an account?
+                    <a href="#" onclick="showSignup(event)">Sign Up</a>
+                </div>
+
+            </div>
+            <!-- END LOGIN VIEW -->
+
         </div>
+    </div>
 
-        <script>
-            function openSignup() {
-                document.getElementById('signupModal').style.display = 'flex';
+
+    <script>
+
+        function openSignup() {
+            document.getElementById('signupModal').style.display = 'flex';
+
+            showSignup();
+        }
+
+        function closeSignup() {
+            document.getElementById('signupModal').style.display = 'none';
+        }
+
+        document.getElementById('signupModal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                closeSignup();
             }
+        });
 
-            function closeSignup() {
-                document.getElementById('signupModal').style.display = 'none';
-            }
+        function showLogin(event) {
+            if (event) event.preventDefault();
 
-            document.getElementById('signupModal').addEventListener('click', function(event) {
-                if (event.target === this) {
-                    closeSignup();
-                }
-            });
-        </script>
+            document.getElementById('signupView').style.display = 'none';
+            document.getElementById('loginView').style.display = 'block';
+        }
+
+        function showSignup(event) {
+            if (event) event.preventDefault();
+
+            document.getElementById('loginView').style.display = 'none';
+            document.getElementById('signupView').style.display = 'block';
+        }
+
+    </script>
+
 </body>
 </html>

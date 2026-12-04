@@ -1,0 +1,574 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Tapaulicious | Seller Portal</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --rose: #DE7272;
+            --peach: #FFCA88;
+            --yellow: #FFF6A9;
+            --mint: #B4E4D6;
+            --cream: #FFFCF8;
+            --dark: #403737;
+            --muted: #827777;
+            --white: #FFFFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--cream);
+            color: var(--dark);
+        }
+
+        /* NAVBAR */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 8%;
+            background: white;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 900;
+            color: var(--rose);
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--dark);
+        }
+
+        .back-home {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 800;
+        }
+
+        .back-home:hover {
+            color: var(--rose);
+        }
+
+        /* MAIN LAYOUT */
+        .auth-container {
+            min-height: calc(100vh - 75px);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            padding: 55px 8%;
+            gap: 70px;
+        }
+
+        /* LEFT CONTENT */
+        .seller-content {
+            max-width: 520px;
+        }
+
+        .seller-tag {
+            display: inline-block;
+            background: var(--yellow);
+            color: var(--rose);
+            padding: 9px 20px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 900;
+            margin-bottom: 22px;
+        }
+
+        .seller-content h1 {
+            font-size: clamp(38px, 4vw, 55px);
+            line-height: 1.15;
+            font-weight: 900;
+            margin-bottom: 20px;
+        }
+
+        .seller-content h1 span {
+            color: var(--rose);
+        }
+
+        .seller-content p {
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .seller-benefits {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .benefit {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            font-weight: 800;
+        }
+
+        .benefit-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            background: var(--mint);
+            border-radius: 13px;
+            font-size: 20px;
+        }
+
+        .seller-note {
+            margin-top: 35px;
+            padding: 20px;
+            background: #FFF0E8;
+            border-radius: 18px;
+            color: #685d56;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        /* AUTH CARD */
+        .auth-card {
+            background: white;
+            padding: 38px;
+            border-radius: 25px;
+            box-shadow: 0 10px 35px rgba(64,55,55,0.07);
+            width: 100%;
+            max-width: 480px;
+            justify-self: end;
+        }
+
+        .auth-heading {
+            margin-bottom: 25px;
+        }
+
+        .auth-heading h2 {
+            font-size: 29px;
+            font-weight: 900;
+            margin-bottom: 7px;
+        }
+
+        .auth-heading p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* TABS */
+        .auth-tabs {
+            display: flex;
+            background: var(--cream);
+            padding: 5px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            border-radius: 11px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 900;
+            color: var(--muted);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .auth-tab.active {
+            background: var(--rose);
+            color: white;
+        }
+
+        /* FORM */
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .form-field label {
+            font-size: 13px;
+            font-weight: 900;
+        }
+
+        .form-field input,
+        .form-field textarea,
+        .form-field select {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1px solid #eee5df;
+            border-radius: 11px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            background: white;
+        }
+
+        .form-field input:focus,
+        .form-field textarea:focus,
+        .form-field select:focus {
+            border-color: var(--rose);
+        }
+
+        .form-field textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .auth-submit {
+            margin-top: 8px;
+            padding: 14px;
+            border: none;
+            border-radius: 30px;
+            background: var(--rose);
+            color: white;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .auth-submit:hover {
+            background: #c65d5d;
+            transform: translateY(-2px);
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .auth-footer a {
+            color: var(--rose);
+            font-weight: 900;
+            text-decoration: none;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* MOBILE */
+        @media(max-width: 900px) {
+            .auth-container {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .seller-content {
+                text-align: center;
+                margin: auto;
+            }
+
+            .seller-benefits {
+                text-align: left;
+                max-width: 350px;
+                margin: auto;
+            }
+
+            .auth-card {
+                justify-self: center;
+            }
+        }
+
+        @media(max-width: 500px) {
+            nav {
+                padding: 18px 5%;
+            }
+
+            .auth-container {
+                padding: 35px 5%;
+            }
+
+            .auth-card {
+                padding: 25px 20px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav>
+        <a href="{% url 'home' %}" class="logo">
+            Tapau<span>licious.</span>
+        </a>
+
+        <a href="{% url 'home' %}" class="back-home">
+            ← Back to Home
+        </a>
+    </nav>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="auth-container">
+
+        <!-- LEFT SIDE -->
+        <section class="seller-content">
+
+            <span class="seller-tag">👩‍🍳 SELLER COMMUNITY</span>
+
+            <h1>
+                Your Kitchen,<br>
+                <span>Your Business!</span>
+            </h1>
+
+            <p>
+                Turn your passion for cooking into an opportunity.
+                Share your homemade dishes, reach more customers
+                and earn through your cooking!
+            </p>
+
+            <div class="seller-benefits">
+
+                <div class="benefit">
+                    <div class="benefit-icon">💰</div>
+                    <span>Earn extra income from home</span>
+                </div>
+
+                <div class="benefit">
+                    <div class="benefit-icon">🍱</div>
+                    <span>Share your homemade food</span>
+                </div>
+
+                <div class="benefit">
+                    <div class="benefit-icon">📦</div>
+                    <span>Manage your food orders easily</span>
+                </div>
+
+            </div>
+
+            <div class="seller-note">
+                💗 <strong>Every great food business starts somewhere.</strong>
+                Let Tapaulicious help you take the first step!
+            </div>
+
+        </section>
+
+
+        <!-- RIGHT SIDE: AUTHENTICATION -->
+        <section class="auth-card">
+
+            <div class="auth-heading">
+                <h2 id="authTitle">Welcome, Seller!</h2>
+                <p id="authDescription">
+                    Log in or create your seller account to get started.
+                </p>
+            </div>
+
+            <!-- TABS -->
+            <div class="auth-tabs">
+
+                <button type="button"
+                        class="auth-tab active"
+                        id="loginTab"
+                        onclick="showLogin()">
+                    Log In
+                </button>
+
+                <button type="button"
+                        class="auth-tab"
+                        id="signupTab"
+                        onclick="showSignup()">
+                    Create Account
+                </button>
+
+            </div>
+
+
+            <!-- LOGIN FORM -->
+            <form id="loginForm" class="auth-form">
+
+                <div class="form-field">
+                    <label>Username</label>
+                    <input type="text"
+                           placeholder="Enter your username"
+                           required>
+                </div>
+
+                <div class="form-field">
+                    <label>Password</label>
+                    <input type="password"
+                           placeholder="Enter your password"
+                           required>
+                </div>
+
+                <button type="button" class="auth-submit">
+                    Log In →
+                </button>
+
+            </form>
+
+
+            <!-- SIGNUP FORM -->
+            <form id="signupForm" class="auth-form hidden">
+
+                <div class="form-row">
+
+                    <div class="form-field">
+                        <label>First Name</label>
+                        <input type="text"
+                               placeholder="First name"
+                               required>
+                    </div>
+
+                    <div class="form-field">
+                        <label>Last Name</label>
+                        <input type="text"
+                               placeholder="Last name"
+                               required>
+                    </div>
+
+                </div>
+
+                <div class="form-field">
+                    <label>Username</label>
+                    <input type="text"
+                           placeholder="Create a username"
+                           required>
+                </div>
+
+                <div class="form-field">
+                    <label>Email Address</label>
+                    <input type="email"
+                           placeholder="Enter your email"
+                           required>
+                </div>
+
+                <div class="form-field">
+                    <label>Phone Number</label>
+                    <input type="tel"
+                           placeholder="Enter your phone number"
+                           required>
+                </div>
+
+                <div class="form-field">
+                    <label>Shop / Business Name</label>
+                    <input type="text"
+                           placeholder="e.g. Mama's Kitchen"
+                           required>
+                </div>
+
+                <div class="form-field">
+                    <label>Food Category</label>
+                    <select required>
+                        <option value="">Select food category</option>
+                        <option>Rice & Meals</option>
+                        <option>Noodles</option>
+                        <option>Snacks & Desserts</option>
+                        <option>Beverages</option>
+                        <option>Healthy Food</option>
+                        <option>Others</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label>Business Description</label>
+                    <textarea
+                        placeholder="Tell customers about your homemade food..."
+                        required></textarea>
+                </div>
+
+                <div class="form-field">
+                    <label>Pickup Address</label>
+                    <textarea
+                        placeholder="Enter your kitchen or pickup address"
+                        required></textarea>
+                </div>
+
+                <div class="form-field">
+                    <label>Password</label>
+                    <input type="password"
+                           placeholder="Create a password"
+                           required>
+                </div>
+
+                <div class="form-field">
+                    <label>Confirm Password</label>
+                    <input type="password"
+                           placeholder="Confirm your password"
+                           required>
+                </div>
+
+                <button type="button" class="auth-submit">
+                    Create Seller Account →
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        function showLogin() {
+
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('signupForm').classList.add('hidden');
+
+            document.getElementById('loginTab').classList.add('active');
+            document.getElementById('signupTab').classList.remove('active');
+
+            document.getElementById('authTitle').textContent = 'Welcome Back!';
+            document.getElementById('authDescription').textContent =
+                'Log in to manage your homemade food business.';
+        }
+
+
+        function showSignup() {
+
+            document.getElementById('signupForm').classList.remove('hidden');
+            document.getElementById('loginForm').classList.add('hidden');
+
+            document.getElementById('signupTab').classList.add('active');
+            document.getElementById('loginTab').classList.remove('active');
+
+            document.getElementById('authTitle').textContent = 'Join Our Sellers!';
+            document.getElementById('authDescription').textContent =
+                'Create your account and start sharing your homemade food.';
+        }
+
+    </script>
+
+</body>
+</html>

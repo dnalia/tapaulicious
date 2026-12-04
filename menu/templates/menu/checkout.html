@@ -1,0 +1,352 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | Tapaulicious</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --rose: #DE7272;
+            --peach: #FFCA88;
+            --mint: #B4E4D6;
+            --cream: #FFFCF8;
+            --dark: #403737;
+            --muted: #827777;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--cream);
+            color: var(--dark);
+        }
+
+        .navbar {
+            background: white;
+            padding: 18px 7%;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            color: var(--rose);
+            font-size: 25px;
+            font-weight: 900;
+            text-decoration: none;
+        }
+
+        .container {
+            width: 86%;
+            max-width: 1000px;
+            margin: 45px auto 70px;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            margin-bottom: 30px;
+        }
+
+        .checkout-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .checkout-card {
+            background: white;
+            padding: 25px;
+            border-radius: 18px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 21px;
+            margin-bottom: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 110px;
+            padding: 13px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: 2px solid var(--peach);
+            border-color: var(--rose);
+        }
+
+        .payment-option {
+            background: #FFF6E9;
+            border: 2px solid var(--peach);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .payment-icon {
+            font-size: 28px;
+        }
+
+        .payment-option strong {
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .payment-option p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 13px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .item-name {
+            font-weight: 900;
+        }
+
+        .item-details {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .item-price {
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 19px;
+            font-weight: 900;
+            color: var(--rose);
+            padding-top: 18px;
+            margin-top: 8px;
+        }
+
+        .place-order-btn {
+            width: 100%;
+            background: var(--rose);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 25px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 900;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .place-order-btn:hover {
+            background: #c85e5e;
+        }
+
+        .back-link {
+            display: inline-block;
+            color: var(--rose);
+            font-weight: 900;
+            text-decoration: none;
+            margin-top: 20px;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            background: var(--mint);
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 25px;
+            font-size: 13px;
+        }
+
+        footer span {
+            color: var(--peach);
+            font-weight: 900;
+        }
+
+        @media (max-width: 750px) {
+            .checkout-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                width: 92%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="{% url 'buyer_dashboard' %}" class="logo">
+            Tapaulicious.
+        </a>
+    </nav>
+
+    <main class="container">
+
+        <h1>Checkout 🧾</h1>
+        <p class="subtitle">Almost there! Review your order before confirming.</p>
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="checkout-layout">
+
+                <!-- DELIVERY AND PAYMENT -->
+                <div>
+
+                    <section class="checkout-card">
+
+                        <h2>📍 Delivery Information</h2>
+
+                        <div class="form-group">
+                            <label for="delivery_address">
+                                Delivery Address
+                            </label>
+
+                            <textarea
+                                id="delivery_address"
+                                name="delivery_address"
+                                required
+                            >{{ buyer_profile.delivery_address }}</textarea>
+                        </div>
+
+                    </section>
+
+                    <section class="checkout-card">
+
+                        <h2>💳 Payment Method</h2>
+
+                        <div class="payment-option">
+
+                            <div class="payment-icon">💵</div>
+
+                            <div>
+                                <strong>Cash on Delivery (COD)</strong>
+                                <p>Pay when your food is delivered.</p>
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+
+                <!-- ORDER SUMMARY -->
+                <aside class="checkout-card">
+
+                    <h2>Order Summary</h2>
+
+                    {% for item in checkout_items %}
+
+                        <div class="order-item">
+
+                            <div>
+                                <p class="item-name">
+                                    {{ item.food.food_name }}
+                                </p>
+
+                                <p class="item-details">
+                                    {{ item.quantity }} × RM {{ item.food.price }}
+                                </p>
+                            </div>
+
+                            <span class="item-price">
+                                RM {{ item.subtotal }}
+                            </span>
+
+                        </div>
+
+                    {% endfor %}
+
+                    <div class="total-row">
+                        <span>Total</span>
+                        <span>RM {{ total_price }}</span>
+                    </div>
+
+                    <button type="submit" class="place-order-btn">
+                        Place Order
+                    </button>
+
+                    <a href="{% url 'view_cart' %}" class="back-link">
+                        ← Back to Cart
+                    </a>
+
+                </aside>
+
+            </div>
+
+        </form>
+
+    </main>
+
+    <footer>
+        <p>
+            © 2026 <span>Tapaulicious</span>.
+            Made with ❤️ for homemade food lovers.
+        </p>
+    </footer>
+
+</body>
+</html>

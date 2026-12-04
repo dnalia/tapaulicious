@@ -1,13 +1,131 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect ,get_object_or_404
 from django.contrib.auth import authenticate, login,logout
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from .forms import BuyerSignupForm, SellerSignupForm
 from .models import BuyerProfile
-from .models import SellerProfile, Food, BuyerProfile
+from .models import SellerProfile, Food, BuyerProfile, Order, OrderItem
+from decimal import Decimal
+from django.db import transaction
+from django.db.models import F
+
 
 
 # Create your views here.
+#ADD FOOD TO CART
+
+# ADD FOOD TO CART
+@login_required(login_url='buyer')
+def add_to_cart(request, food_id):
+
+    if request.method == 'POST':
+
+        food = get_object_or_404(Food, id=food_id)
+
+        cart = request.session.get('cart', {})
+        food_id = str(food.id)
+
+        current_quantity = cart.get(food_id, 0)
+
+        if food.quantity <= 0:
+            messages.error(request, 'Sorry, this food is out of stock.')
+
+        elif current_quantity + 1 > food.quantity:
+            messages.warning(request, 'You have reached the available stock limit.')
+
+        else:
+            cart[food_id] = current_quantity + 1
+            request.session['cart'] = cart
+            request.session.modified = True
+
+            messages.success(request, f'{food.food_name} added to your cart!')
+
+    return redirect('buyer_dashboard')
+
+#VIEW SHOPPING CART 
+# VIEW SHOPPING CART
+@login_required(login_url='buyer')
+def view_cart(request):
+
+    cart = request.session.get('cart', {})
+    cart_items = []
+    total_price = Decimal('0.00')
+
+    for food_id, quantity in cart.items():
+
+        food = Food.objects.filter(id=food_id).first()
+
+        if food is None or food.quantity <= 0:
+            continue
+
+        quantity = min(int(quantity), food.quantity)
+
+        if quantity <= 0:
+            continue
+
+        subtotal = food.price * quantity
+        total_price += subtotal
+
+        cart_items.append({
+            'food': food,
+            'quantity': quantity,
+            'subtotal': subtotal
+        })
+
+    return render(request, 'menu/cart.html', {
+        'cart_items': cart_items,
+        'total_price': total_price
+    })
+
+
+# UPDATE CART QUANTITY
+@login_required(login_url='buyer')
+def update_cart(request, food_id):
+
+    if request.method == 'POST':
+
+        cart = request.session.get('cart', {})
+        food = get_object_or_404(Food, id=food_id)
+
+        quantity = int(request.POST.get('quantity', 1))
+
+        if quantity <= 0:
+            cart.pop(str(food_id), None)
+
+        elif quantity > food.quantity:
+            messages.warning(
+                request,
+                f'Only {food.quantity} units available.'
+            )
+            cart[str(food_id)] = food.quantity
+
+        else:
+            cart[str(food_id)] = quantity
+
+        request.session['cart'] = cart
+        request.session.modified = True
+
+    return redirect('view_cart')
+
+
+# REMOVE FOOD FROM CART
+@login_required(login_url='buyer')
+def remove_from_cart(request, food_id):
+
+    if request.method == 'POST':
+
+        cart = request.session.get('cart', {})
+
+        cart.pop(str(food_id), None)
+
+        request.session['cart'] = cart
+        request.session.modified = True
+
+        messages.success(request, 'Food removed from your cart.')
+
+    return redirect('view_cart')
+
+
 def home(request):
     return render(request, 'menu/home.html')
 
@@ -167,6 +285,7 @@ def seller_dashboard(request):
 @login_required
 def seller_addfood(request):
 
+
     seller_profile = SellerProfile.objects.filter(
         user=request.user
     ).first()
@@ -195,3 +314,153 @@ def seller_addfood(request):
         return redirect('seller_dashboard')
 
     return render(request, 'menu/seller_addfood.html')
+
+
+# CHECKOUT
+@login_required(login_url='buyer')
+def checkout(request):
+
+    buyer_profile = BuyerProfile.objects.filter(
+        user=request.user
+    ).first()
+
+    if buyer_profile is None:
+        return redirect('buyer')
+
+    cart = request.session.get('cart', {})
+
+    if not cart:
+        messages.warning(request, 'Your cart is empty.')
+        return redirect('view_cart')
+
+    if request.method == 'POST':
+
+        delivery_address = request.POST.get(
+            'delivery_address', ''
+        ).strip()
+
+        if not delivery_address:
+            messages.error(request, 'Please enter your delivery address.')
+            return redirect('checkout')
+
+        try:
+            with transaction.atomic():
+
+                # Check all food items and stock first
+                order_foods = []
+                total_price = Decimal('0.00')
+
+                for food_id, quantity in cart.items():
+
+                    food = Food.objects.select_for_update().filter(
+                        id=food_id
+                    ).first()
+
+                    if food is None:
+                        raise ValueError(
+                            'One of the food items is no longer available.'
+                        )
+
+                    quantity = int(quantity)
+
+                    if quantity <= 0 or food.quantity < quantity:
+                        raise ValueError(
+                            f'Not enough stock for {food.food_name}.'
+                        )
+
+                    subtotal = food.price * quantity
+                    total_price += subtotal
+
+                    order_foods.append({
+                        'food': food,
+                        'quantity': quantity,
+                        'subtotal': subtotal
+                    })
+
+                # Create the main order
+                order = Order.objects.create(
+                    buyer=buyer_profile,
+                    delivery_address=delivery_address,
+                    payment_method='COD',
+                    status='Pending',
+                    total_price=total_price
+                )
+
+                # Create order items and reduce stock
+                for item in order_foods:
+
+                    food = item['food']
+                    quantity = item['quantity']
+
+                    OrderItem.objects.create(
+                        order=order,
+                        food=food,
+                        food_name=food.food_name,
+                        seller_name=food.seller.shop_name,
+                        price=food.price,
+                        quantity=quantity
+                    )
+
+                    updated = Food.objects.filter(
+                        id=food.id,
+                        quantity__gte=quantity
+                    ).update(
+                        quantity=F('quantity') - quantity
+                    )
+
+                    if updated == 0:
+                        raise ValueError(
+                            f'Not enough stock for {food.food_name}.'
+                        )
+
+            # Clear cart only after successful order
+            request.session['cart'] = {}
+            request.session.modified = True
+
+            messages.success(
+                request,
+                f'Order #{order.id} placed successfully!'
+            )
+
+            return redirect('buyer_dashboard')
+
+        except (ValueError, TypeError):
+            messages.error(
+                request,
+                'Unable to place your order. Please check your cart and stock.'
+            )
+            return redirect('view_cart')
+
+    # Prepare checkout page
+    checkout_items = []
+    total_price = Decimal('0.00')
+
+    for food_id, quantity in cart.items():
+
+        food = Food.objects.filter(id=food_id).first()
+
+        if food is None:
+            continue
+
+        quantity = int(quantity)
+
+        subtotal = food.price * quantity
+        total_price += subtotal
+
+        checkout_items.append({
+            'food': food,
+            'quantity': quantity,
+            'subtotal': subtotal
+        })
+
+    if not checkout_items:
+        messages.warning(request, 'Your cart has no available food items.')
+        return redirect('view_cart')
+
+    return render(request, 'menu/checkout.html', {
+        'checkout_items': checkout_items,
+        'total_price': total_price,
+        'buyer_profile': buyer_profile
+    })
+
+

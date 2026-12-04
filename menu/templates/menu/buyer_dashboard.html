@@ -1,0 +1,641 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buyer Dashboard | Tapaulicious</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --rose: #DE7272;
+            --peach: #FFCA88;
+            --yellow: #FFF6A9;
+            --mint: #B4E4D6;
+            --cream: #FFFCF8;
+            --dark: #403737;
+            --muted: #827777;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--cream);
+            color: var(--dark);
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 900;
+            color: var(--rose);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-size: 14px;
+            font-weight: 800;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--rose);
+        }
+
+        .logout-btn {
+            background: var(--rose);
+            color: white !important;
+            padding: 9px 18px;
+            border-radius: 20px;
+        }
+
+        /* MAIN CONTAINER */
+        .container {
+            width: 86%;
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        /* WELCOME SECTION */
+        .welcome-section {
+            padding: 45px 0 25px;
+        }
+
+        .welcome-section h1 {
+            font-size: 32px;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .welcome-section h1 span {
+            color: var(--rose);
+        }
+
+        .welcome-section p {
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        /* SEARCH */
+        .search-box {
+            margin: 15px 0 45px;
+            background: white;
+            padding: 13px 20px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .search-box input {
+            border: none;
+            outline: none;
+            width: 100%;
+            font-family: inherit;
+            font-size: 15px;
+            padding: 5px;
+            background: transparent;
+        }
+
+        .search-icon {
+            font-size: 20px;
+            margin-right: 10px;
+        }
+
+        /* SECTION HEADING */
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+        .section-heading h2 {
+            font-size: 25px;
+            font-weight: 900;
+        }
+
+        .section-heading a {
+            text-decoration: none;
+            color: var(--rose);
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        /* CATEGORIES */
+        .categories-section {
+            margin-bottom: 55px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 18px;
+        }
+
+        .category-card {
+            background: white;
+            padding: 25px 12px;
+            border-radius: 18px;
+            text-align: center;
+            text-decoration: none;
+            color: var(--dark);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            transition: 0.3s;
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        .category-icon {
+            font-size: 35px;
+            margin-bottom: 10px;
+        }
+
+        .category-card h3 {
+            font-size: 14px;
+            font-weight: 900;
+        }
+
+        /* FOOD SECTION */
+        .popular-section {
+            margin-bottom: 65px;
+        }
+
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .food-card {
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+            transition: 0.3s;
+        }
+
+        .food-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .food-card img {
+            width: 100%;
+            height: 210px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .food-placeholder {
+            width: 100%;
+            height: 210px;
+            background: var(--yellow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 55px;
+        }
+
+        .food-info {
+            padding: 20px;
+        }
+
+        .food-info h3 {
+            font-size: 18px;
+            font-weight: 900;
+            margin-bottom: 7px;
+        }
+
+        .seller-name {
+            color: var(--rose);
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .food-description {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.5;
+            min-height: 40px;
+        }
+
+        .food-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 18px;
+        }
+
+        .price {
+            color: var(--rose);
+            font-size: 19px;
+            font-weight: 900;
+        }
+
+        .add-btn {
+            background: var(--rose);
+            color: white;
+            border: none;
+            padding: 9px 20px;
+            border-radius: 20px;
+            font-family: inherit;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .add-btn:hover {
+            background: #c85e5e;
+        }
+
+        .stock {
+            color: #278653;
+            font-size: 12px;
+            font-weight: 800;
+            margin-top: 12px;
+        }
+
+        .empty-food {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px 20px;
+            background: white;
+            border-radius: 15px;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        /* ACCOUNT INFORMATION */
+        .account-section {
+            background: var(--mint);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 60px;
+        }
+
+        .account-section h2 {
+            font-size: 23px;
+            font-weight: 900;
+            margin-bottom: 20px;
+        }
+
+        .account-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .account-item {
+            background: rgba(255,255,255,0.65);
+            padding: 15px 18px;
+            border-radius: 12px;
+        }
+
+        .account-item small {
+            display: block;
+            color: var(--muted);
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .account-item p {
+            font-weight: 900;
+            overflow-wrap: anywhere;
+        }
+
+        /* FOOTER */
+        footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 25px 15px;
+            font-size: 13px;
+        }
+
+        footer span {
+            color: var(--peach);
+            font-weight: 900;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .category-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .food-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .nav-links {
+                gap: 12px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 15px 5%;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 12px;
+            }
+
+            .nav-links a {
+                font-size: 12px;
+            }
+
+            .container {
+                width: 90%;
+            }
+
+            .welcome-section h1 {
+                font-size: 25px;
+            }
+
+            .category-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .food-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .account-details {
+                grid-template-columns: 1fr;
+            }
+
+            .section-heading h2 {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="{% url 'buyer_dashboard' %}" class="logo">
+            Tapaulicious.
+        </a>
+
+        <div class="nav-links">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="#categories">Categories</a>
+            <a href="#popular">Explore Food</a>
+            <a href="#">My Cart</a>
+            <a href="{% url 'buyer_profile' %}">My Profile</a>
+
+            <a href="{% url 'buyer_logout' %}" class="logout-btn"
+               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                Logout
+            </a>
+
+            <form id="logout-form" method="POST" action="{% url 'buyer_logout' %}" style="display:none;">
+                {% csrf_token %}
+            </form>
+        </div>
+    </nav>
+
+
+    <main class="container">
+
+        <!-- WELCOME -->
+        <section class="welcome-section">
+            <h1>
+                Welcome back,
+                <span>
+                    {% if buyer_profile.user.first_name %}
+                        {{ buyer_profile.user.first_name }}
+                    {% else %}
+                        {{ buyer_profile.user.username }}
+                    {% endif %}
+                </span>! 👋
+            </h1>
+
+            <p>Discover delicious homemade food made with love.</p>
+        </section>
+
+
+        <!-- SEARCH -->
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="foodSearch"
+                   placeholder="Search for your favourite homemade food...">
+        </div>
+
+
+        <!-- FOOD CATEGORIES -->
+        <section class="categories-section" id="categories">
+
+            <div class="section-heading">
+                <h2>Food Categories</h2>
+            </div>
+
+            <div class="category-grid">
+
+                <a href="#popular" class="category-card">
+                    <div class="category-icon">🍚</div>
+                    <h3>Rice & Meals</h3>
+                </a>
+
+                <a href="#popular" class="category-card">
+                    <div class="category-icon">🍜</div>
+                    <h3>Noodles</h3>
+                </a>
+
+                <a href="#popular" class="category-card">
+                    <div class="category-icon">🍗</div>
+                    <h3>Chicken</h3>
+                </a>
+
+                <a href="#popular" class="category-card">
+                    <div class="category-icon">🥗</div>
+                    <h3>Healthy Food</h3>
+                </a>
+
+                <a href="#popular" class="category-card">
+                    <div class="category-icon">🍰</div>
+                    <h3>Desserts</h3>
+                </a>
+
+            </div>
+        </section>
+
+
+        <!-- POPULAR HOMEMADE MEALS -->
+        <section class="popular-section" id="popular">
+
+            <div class="section-heading">
+                <h2>Popular Homemade Meals</h2>
+            </div>
+
+            <div class="food-grid" id="foodGrid">
+
+                {% for food in foods %}
+
+                    <div class="food-card">
+
+                        {% if food.image %}
+                            <img src="{{ food.image.url }}"
+                                 alt="{{ food.food_name }}">
+                        {% else %}
+                            <div class="food-placeholder">🍱</div>
+                        {% endif %}
+
+                        <div class="food-info">
+
+                            <h3>{{ food.food_name }}</h3>
+
+                            <p class="seller-name">
+                                👩‍🍳 {{ food.seller.shop_name }}
+                            </p>
+
+                            <p class="food-description">
+                                {{ food.description }}
+                            </p>
+
+                            <div class="food-bottom">
+                                <span class="price">
+                                    RM {{ food.price }}
+                                </span>
+
+                                <button class="add-btn" type="button" disabled
+                                        title="Cart functionality will be added next">
+                                    + Add
+                                </button>
+                            </div>
+
+                            <p class="stock">
+                                {{ food.quantity }} available
+                            </p>
+
+                        </div>
+                    </div>
+
+                {% empty %}
+
+                    <div class="empty-food">
+                        <h3>No food available yet 🍽️</h3>
+                        <p>Please check again later for delicious homemade meals!</p>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+        </section>
+
+
+        <!-- ACCOUNT INFORMATION -->
+        <section class="account-section">
+
+            <h2>My Account Information 👤</h2>
+
+            <div class="account-details">
+
+                <div class="account-item">
+                    <small>Full Name</small>
+                    <p>
+                        {{ buyer_profile.user.first_name }}
+                        {{ buyer_profile.user.last_name }}
+                    </p>
+                </div>
+
+                <div class="account-item">
+                    <small>Username</small>
+                    <p>{{ buyer_profile.user.username }}</p>
+                </div>
+
+                <div class="account-item">
+                    <small>Email Address</small>
+                    <p>{{ buyer_profile.user.email }}</p>
+                </div>
+
+                <div class="account-item">
+                    <small>Phone Number</small>
+                    <p>{{ buyer_profile.phone_number }}</p>
+                </div>
+
+                <div class="account-item">
+                    <small>Delivery Address</small>
+                    <p>{{ buyer_profile.delivery_address }}</p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer>
+        <p>
+            © 2026 <span>Tapaulicious</span>.
+            Made with ❤️ for homemade food lovers.
+        </p>
+    </footer>
+
+
+    <!-- SEARCH SCRIPT -->
+    <script>
+        const searchInput = document.getElementById('foodSearch');
+        const foodCards = document.querySelectorAll('.food-card');
+
+        searchInput.addEventListener('input', function () {
+            const searchValue = this.value.toLowerCase();
+
+            foodCards.forEach(function (card) {
+                const foodName = card.querySelector('h3').textContent.toLowerCase();
+                const sellerName = card.querySelector('.seller-name').textContent.toLowerCase();
+
+                if (foodName.includes(searchValue) || sellerName.includes(searchValue)) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

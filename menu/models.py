@@ -59,3 +59,75 @@ class Food(models.Model):
 
     def __str__(self):
         return self.food_name
+
+
+class Order(models.Model):
+
+    STATUS_CHOICES = [
+        ('Pending', 'Pending'),
+        ('Processing', 'Processing'),
+        ('Completed', 'Completed'),
+        ('Cancelled', 'Cancelled'),
+    ]
+
+    PAYMENT_METHOD_CHOICES = [
+        ('COD', 'Cash on Delivery'),
+    ]
+
+    buyer = models.ForeignKey(
+        BuyerProfile,
+        on_delete=models.CASCADE,
+        related_name='orders'
+    )
+
+    delivery_address = models.TextField()
+    payment_method = models.CharField(
+        max_length=20,
+        choices=PAYMENT_METHOD_CHOICES,
+        default='COD'
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='Pending'
+    )
+
+    total_price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Order #{self.id} - {self.buyer.user.username}"
+
+
+class OrderItem(models.Model):
+
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.CASCADE,
+        related_name='items'
+    )
+
+    food = models.ForeignKey(
+        Food,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True
+    )
+
+    food_name = models.CharField(max_length=150)
+    seller_name = models.CharField(max_length=100)
+
+    price = models.DecimalField(
+        max_digits=8,
+        decimal_places=2
+    )
+
+    quantity = models.PositiveIntegerField()
+
+    def __str__(self):
+        return self.food_name

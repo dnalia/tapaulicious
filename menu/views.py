@@ -14,6 +14,51 @@ def home(request):
 def buyer_profile(request):
     return render (request, 'menu/buyer_profile.html   ')
 
+def meal_plan(request):
+
+    if request.user.is_authenticated:
+        if BuyerProfile.objects.filter(user=request.user).exists():
+            return redirect('buyer_dashboard')
+
+    form = BuyerSignupForm()
+    active_tab = 'login' if request.GET.get('login') == '1' else 'signup'
+
+    if request.method == 'POST':
+
+        # BUYER SIGNUP
+        if request.POST.get('form_type') == 'signup':
+            form = BuyerSignupForm(request.POST)
+
+            if form.is_valid():
+                form.save()
+                messages.success(request, 'Account created successfully! Please log in.')
+                return redirect('/buyer/meal_plan?login=1')
+
+            active_tab = 'signup'
+
+        # BUYER LOGIN
+        elif request.POST.get('form_type') == 'login':
+            username = request.POST.get('username')
+            password = request.POST.get('password')
+
+            user = authenticate(request, username=username, password=password)
+
+            if user is not None and BuyerProfile.objects.filter(user=user).exists():
+                login(request, user)
+                return redirect('buyer_dashboard')
+
+            return render(request, 'menu/meal_plan.html', {
+                'form': form,
+                'active_tab': 'login',
+                'login_error': 'Invalid buyer username or password.'
+            })
+
+    return render(request, 'menu/meal_plan.html', {
+        'form': form,
+        'active_tab': active_tab,
+        'signup_open': request.method == 'POST' and active_tab == 'signup'
+    })
+
 
 def buyer(request):
 

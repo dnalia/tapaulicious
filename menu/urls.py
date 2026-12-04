@@ -11,12 +11,10 @@ urlpatterns = [
     path('seller-login/', views.seller_login, name='seller_login'),
     path('seller-dashboard/', views.seller_dashboard, name='seller_dashboard'),
     path('seller/add-food/', views.seller_addfood, name='seller_addfood'),
-
     path('cart/', views.view_cart, name='view_cart'),
     path('cart/add/<int:food_id>/', views.add_to_cart, name='add_to_cart'),
     path('cart/update/<int:food_id>/', views.update_cart, name='update_cart'),
     path('cart/remove/<int:food_id>/', views.remove_from_cart, name='remove_from_cart'),
     path('checkout/', views.checkout, name='checkout'),
-
     path('buyer/meal_plan', views.meal_plan, name='meal_plan'),
 ]

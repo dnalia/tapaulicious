@@ -85,6 +85,82 @@
             margin: auto;
         }
 
+        /* NOTIFICATION MESSAGE */
+        .messages-container {
+            margin: 25px 0 0;
+        }
+
+        .alert-message {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            font-weight: 800;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .alert-message.success {
+            background: var(--mint);
+            color: #24594B;
+            border-left: 5px solid #65B99F;
+        }
+
+        .alert-message.error {
+            background: #FFE0E0;
+            color: #A33D3D;
+            border-left: 5px solid #DE7272;
+        }
+
+        .alert-message.warning {
+            background: #FFF0D6;
+            color: #93601B;
+            border-left: 5px solid #FFCA88;
+        }
+
+        .alert-message.info {
+            background: #E4F0FF;
+            color: #315C8A;
+            border-left: 5px solid #6C9DD5;
+        }
+
+        .alert-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-icon {
+            font-size: 20px;
+        }
+
+        .close-message {
+            background: none;
+            border: none;
+            font-size: 22px;
+            font-weight: 900;
+            cursor: pointer;
+            color: inherit;
+            opacity: 0.7;
+        }
+
+        .close-message:hover {
+            opacity: 1;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
         /* WELCOME SECTION */
         .welcome-section {
             padding: 45px 0 25px;
@@ -436,8 +512,36 @@
         </div>
     </nav>
 
-
     <main class="container">
+
+        <!-- NOTIFICATION MESSAGES -->
+        {% if messages %}
+            <div class="messages-container">
+                {% for message in messages %}
+                    <div class="alert-message {{ message.tags }}">
+                        <div class="alert-content">
+                            {% if 'success' in message.tags %}
+                                <span class="alert-icon">✓</span>
+                            {% elif 'error' in message.tags %}
+                                <span class="alert-icon">✕</span>
+                            {% elif 'warning' in message.tags %}
+                                <span class="alert-icon">⚠</span>
+                            {% else %}
+                                <span class="alert-icon">ℹ</span>
+                            {% endif %}
+
+                            <span>{{ message }}</span>
+                        </div>
+
+                        <button type="button"
+                                class="close-message"
+                                onclick="this.parentElement.remove()">
+                            &times;
+                        </button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
 
         <!-- WELCOME -->
         <section class="welcome-section">
@@ -455,14 +559,12 @@
             <p>Discover delicious homemade food made with love.</p>
         </section>
 
-
         <!-- SEARCH -->
         <div class="search-box">
             <span class="search-icon">🔍</span>
             <input type="text" id="foodSearch"
                    placeholder="Search for your favourite homemade food...">
         </div>
-
 
         <!-- FOOD CATEGORIES -->
         <section class="categories-section" id="categories">
@@ -500,7 +602,6 @@
 
             </div>
         </section>
-
 
         <!-- POPULAR HOMEMADE MEALS -->
         <section class="popular-section" id="popular">
@@ -542,7 +643,7 @@
                                 <form method="POST" action="{% url 'add_to_cart' food.id %}">
                                     {% csrf_token %}
                                     <button class="add-btn" type="submit">
-                                    + Add
+                                        + Add
                                     </button>
                                 </form>
                             </div>
@@ -565,7 +666,6 @@
 
             </div>
         </section>
-
 
         <!-- ACCOUNT INFORMATION -->
         <section class="account-section">
@@ -608,7 +708,6 @@
 
     </main>
 
-
     <!-- FOOTER -->
     <footer>
         <p>
@@ -616,7 +715,6 @@
             Made with ❤️ for homemade food lovers.
         </p>
     </footer>
-
 
     <!-- SEARCH SCRIPT -->
     <script>

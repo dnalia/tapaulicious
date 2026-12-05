@@ -2,14 +2,32 @@ from django.shortcuts import render, redirect ,get_object_or_404
 from django.contrib.auth import authenticate, login,logout
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from .forms import BuyerSignupForm, SellerSignupForm
+from .forms import BuyerSignupForm, SellerSignupForm, FoodForm, SellerProfileForm
 from .models import BuyerProfile
 from .models import SellerProfile, Food, BuyerProfile, Order, OrderItem
 from decimal import Decimal
 from django.db import transaction
 from django.db.models import F
+from functools import wraps
 
+def seller_required(view):
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
 
+        seller_profile = SellerProfile.objects.filter(
+            user=request.user
+        ).first()
+
+        if seller_profile is None:
+            return redirect('seller_login')
+
+        request.seller = seller_profile
+
+        return view(request, *args, **kwargs)
+
+    return login_required(
+        login_url='seller_login'
+    )(wrapper)
 
 # Create your views here.
 #ADD FOOD TO CART
@@ -129,8 +147,8 @@ def remove_from_cart(request, food_id):
 def home(request):
     return render(request, 'menu/home.html')
 
-def buyer_profile(request):
-    return render (request, 'menu/buyer_profile.html   ')
+"""def buyer_profile(request):
+    return render (request, 'menu/buyer_profile.html   ')"""
 
 def meal_plan(request):
 
@@ -323,44 +341,6 @@ def seller_login(request):
     return render(request, 'menu/seller_login.html')
 
 
-@login_required
-def seller_dashboard(request):
-    return render(request, 'menu/seller_dashboard.html')
-
-@login_required
-def seller_addfood(request):
-
-
-    seller_profile = SellerProfile.objects.filter(
-        user=request.user
-    ).first()
-
-    if seller_profile is None:
-        return redirect('seller_login')
-
-    if request.method == 'POST':
-        food_name = request.POST.get('food_name')
-        description = request.POST.get('description')
-        category = request.POST.get('category')
-        price = request.POST.get('price')
-        quantity = request.POST.get('quantity')
-        image = request.FILES.get('image')
-
-        Food.objects.create(
-            seller=seller_profile,
-            food_name=food_name,
-            description=description,
-            category=category,
-            price=price,
-            quantity=quantity,
-            image=image
-        )
-
-        return redirect('seller_dashboard')
-
-    return render(request, 'menu/seller_addfood.html')
-
-
 # CHECKOUT
 @login_required(login_url='buyer')
 def checkout(request):
@@ -508,4 +488,70 @@ def checkout(request):
         'buyer_profile': buyer_profile
     })
 
+@seller_required
+def seller_dashboard(request):
+    foods = request.seller.foods.order_by('-date_added')
 
+    return render(request, 'menu/seller_dashboard.html', {
+        'seller_profile': request.seller,
+        'food_count': foods.count(),
+        'recent_foods': foods[:4],
+    })
+
+@seller_required
+def seller_addfood(request):
+    form = FoodForm(request.POST or None, request.FILES or None)
+
+    if request.method == 'POST' and form.is_valid():
+        food = form.save(commit=False)
+        food.seller = request.seller
+        food.save()
+
+        return redirect('seller_dashboard')
+
+    return render(request, 'menu/seller_addfood.html', {'form': form})
+
+@seller_required
+def seller_shop_profile(request):
+    form = SellerProfileForm(request.POST or None, instance=request.seller)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Shop profile updated!')
+        return redirect('seller_shop_profile')
+    return render(request, 'menu/seller_shop_profile.html', {'form': form})
+
+@seller_required
+def seller_addfood(request):
+    form = FoodForm(request.POST or None, request.FILES or None)
+    if request.method == 'POST' and form.is_valid():
+        food = form.save(commit=False)
+        food.seller = request.seller
+        food.save()
+        messages.success(request, f'"{food.food_name}" was added to your listings!')
+        return redirect('seller_foods')
+    return render(request, 'menu/seller_addfood.html', {'form': form})
+
+@seller_required
+def seller_editfood(request, pk):
+    food = get_object_or_404(Food, pk=pk, seller=request.seller)
+    form = FoodForm(request.POST or None, request.FILES or None, instance=food)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, f'"{food.food_name}" was updated!')
+        return redirect('seller_foods')
+    return render(request, 'menu/seller_addfood.html', {'form': form, 'food': food})
+
+@seller_required
+def seller_deletefood(request, pk):
+    food = get_object_or_404(Food, pk=pk, seller=request.seller)
+    if request.method == 'POST':
+        name = food.food_name
+        food.delete()
+        messages.success(request, f'"{name}" was deleted.')
+    return redirect('seller_foods')
+
+@seller_required
+def seller_foods(request):
+    return render(request, 'menu/seller_food.html', {
+        'foods': request.seller.foods.order_by('-date_added')
+    })

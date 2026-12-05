@@ -17,4 +17,8 @@ urlpatterns = [
     path('cart/remove/<int:food_id>/', views.remove_from_cart, name='remove_from_cart'),
     path('checkout/', views.checkout, name='checkout'),
     path('buyer/meal_plan', views.meal_plan, name='meal_plan'),
+    path('seller/profile/', views.seller_shop_profile, name='seller_shop_profile'),
+    path('seller/foods/', views.seller_foods, name='seller_foods'),
+    path('seller/foods/<int:pk>/edit/', views.seller_editfood, name='seller_editfood'),
+    path('seller/foods/<int:pk>/delete/', views.seller_deletefood, name='seller_deletefood'),
 ]

@@ -395,6 +395,87 @@
             background: #CC6262;
         }
 
+        
+        /* FOOD LISTINGS */
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .food-card {
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(64, 55, 55, 0.04);
+        }
+
+        .food-card img {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .food-no-image {
+            height: 190px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #FFF0EC;
+            font-size: 45px;
+        }
+
+        .food-details {
+            padding: 20px;
+        }
+
+        .food-category {
+            color: #DE7272;
+            background: #FFF0EC;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .food-details h3 {
+            margin-top: 12px;
+            font-size: 17px;
+            font-weight: 900;
+        }
+
+        .food-details p {
+            color: #968A8A;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .food-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 18px;
+        }
+
+        .food-bottom strong {
+            color: #DE7272;
+            font-size: 17px;
+        }
+
+        .food-bottom span {
+            color: #968A8A;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        @media (max-width: 850px) {
+            .food-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
         /* RESPONSIVE */
         @media (max-width: 1000px) {
             .sidebar {
@@ -504,7 +585,7 @@
                 <span class="menu-text">Dashboard</span>
             </a>
 
-            <a href="#">
+            <a href="{% url 'seller_foods' %}">
                 <span class="menu-icon">🍱</span>
                 <span class="menu-text">My Food Listings</span>
             </a>
@@ -519,7 +600,7 @@
                 <span class="menu-text">Notifications</span>
             </a>
 
-            <a href="#">
+            <a href="{% url 'seller_shop_profile' %}">
                 <span class="menu-icon">🏪</span>
                 <span class="menu-text">Shop Profile</span>
             </a>
@@ -607,7 +688,7 @@
                         <div class="stat-icon rose">🍱</div>
                     </div>
 
-                    <h3>0</h3>
+                    <h3>{{ food_count }}</h3>
                     <p>Food Listings</p>
                 </div>
 
@@ -661,7 +742,7 @@
 
 
                 <!-- MANAGE FOOD -->
-                <a href="#" class="action-card">
+                <a href="{% url 'seller_foods' %}" class="action-card">
 
                     <div class="action-icon yellow">📋</div>
 
@@ -691,7 +772,7 @@
 
 
                 <!-- SHOP PROFILE -->
-                <a href="#" class="action-card">
+                <a href="{% url 'seller_shop_profile' %}" class="action-card">
 
                     <div class="action-icon rose">🏪</div>
 
@@ -709,29 +790,71 @@
         </section>
 
 
-        <!-- FOOD LISTINGS EMPTY STATE -->
+        
+        <!-- FOOD LISTINGS -->
         <section>
 
             <div class="section-heading">
                 <h2>Your Food Listings</h2>
-                <a href="#">View All →</a>
+                <a href="{% url 'seller_addfood' %}">+ Add New Food →</a>
             </div>
 
-            <div class="empty-state">
+            {% if recent_foods %}
 
-                <div class="empty-icon">🍜</div>
+                <div class="food-grid">
 
-                <h3>No Food Listings Yet</h3>
+                    {% for food in recent_foods %}
 
-                <p>
-                    Start by adding your first homemade food listing.
-                </p>
+                        <div class="food-card">
 
-                <a href="{% url 'seller_addfood' %}" class="primary-btn">
-                    + Add Your First Food
-                </a>
+                            {% if food.image %}
+                                <img src="{{ food.image.url }}" alt="{{ food.food_name }}">
+                            {% else %}
+                                <div class="food-no-image">🍱</div>
+                            {% endif %}
 
-            </div>
+                            <div class="food-details">
+
+                                <span class="food-category">
+                                    {{ food.category }}
+                                </span>
+
+                                <h3>{{ food.food_name }}</h3>
+
+                                <p>{{ food.description|truncatewords:12 }}</p>
+
+                                <div class="food-bottom">
+                                    <strong>RM {{ food.price }}</strong>
+                                    <span>Qty: {{ food.quantity }}</span>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+
+                    <div class="empty-icon">🍜</div>
+
+                    <h3>No Food Listings Yet</h3>
+
+                    <p>
+                        Start by adding your first homemade food listing.
+                    </p>
+
+                    <a href="{% url 'seller_addfood' %}" class="primary-btn">
+                        + Add Your First Food
+                    </a>
+
+                </div>
+
+            {% endif %}
 
         </section>
 

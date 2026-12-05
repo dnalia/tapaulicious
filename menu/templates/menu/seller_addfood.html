@@ -316,6 +316,18 @@
             margin-bottom: 20px;
         }
 
+        .field-error {
+            display: block;
+            margin-top: 6px;
+            color: #B94D4D;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .form-group input[type="file"] {
+            display: none;
+        }
+
         /* RESPONSIVE */
         @media (max-width: 850px) {
             .sidebar {
@@ -421,7 +433,7 @@
                 <span class="menu-text">Dashboard</span>
             </a>
 
-            <a href="{% url 'seller_addfood' %}" class="active">
+            <a href="{% url 'seller_foods' %}" class="active">
                 <span class="menu-icon">🍱</span>
                 <span class="menu-text">My Food Listings</span>
             </a>
@@ -436,7 +448,7 @@
                 <span class="menu-text">Notifications</span>
             </a>
 
-            <a href="#">
+            <a href="{% url 'seller_shop_profile' %}">
                 <span class="menu-icon">🏪</span>
                 <span class="menu-text">Shop Profile</span>
             </a>
@@ -467,209 +479,103 @@
     <!-- MAIN CONTENT -->
     <main class="main-content">
 
-        <header class="topbar">
+    <header class="topbar">
+        <div class="page-heading">
+            <h1>{% if food %}Edit Food ✏️{% else %}Add New Food 🍱{% endif %}</h1>
+            <p>{% if food %}Update the details of your listing.{% else %}Add your homemade food to the Tapaulicious marketplace.{% endif %}</p>
+        </div>
 
-            <div class="page-heading">
-                <h1>Add New Food 🍱</h1>
-                <p>Add your homemade food to the Tapaulicious marketplace.</p>
+        <a href="{% url 'seller_foods' %}" class="back-btn">← Back to My Listings</a>
+    </header>
+
+    <section class="form-card">
+
+        <h2 class="form-section-title">Food Information</h2>
+
+        {% if form.errors %}
+            <div class="form-error">Please check the highlighted fields and try again.</div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="{{ form.food_name.id_for_label }}">Food Name <span class="required">*</span></label>
+                    {{ form.food_name }}
+                    {% for e in form.food_name.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.category.id_for_label }}">Category <span class="required">*</span></label>
+                    {{ form.category }}
+                    {% for e in form.category.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                </div>
             </div>
 
-            <a href="{% url 'seller_dashboard' %}" class="back-btn">
-                ← Back to Dashboard
-            </a>
-
-        </header>
-
-
-        <!-- ADD FOOD FORM -->
-        <section class="form-card">
-
-            <h2 class="form-section-title">Food Information</h2>
-
-            {% if form.errors %}
-                <div class="form-error">
-                    Please check your information and try again.
-                    {{ form.errors }}
-                </div>
-            {% endif %}
-
-            <form method="POST" enctype="multipart/form-data">
-
-                {% csrf_token %}
-
-                <!-- FOOD IMAGE -->
+            <div class="form-row">
                 <div class="form-group">
-
-                    <label>Food Image <span class="required">*</span></label>
-
-                    <label for="foodImage" class="image-upload">
-
-                        <div class="upload-icon">📸</div>
-
-                        <h3>Upload Food Image</h3>
-
-                        <p>Click to browse your image (JPG, PNG)</p>
-
-                        <input
-                            type="file"
-                            id="foodImage"
-                            name="image"
-                            accept="image/png, image/jpeg, image/webp"
-                            required
-                        >
-
-                        <img id="imagePreview" alt="Food image preview">
-
-                    </label>
-
+                    <label for="{{ form.price.id_for_label }}">Price (RM) <span class="required">*</span></label>
+                    {{ form.price }}
+                    {% for e in form.price.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
                 </div>
 
-
-                <!-- FOOD NAME -->
                 <div class="form-group">
-
-                    <label for="foodName">
-                        Food Name <span class="required">*</span>
-                    </label>
-
-                    <input
-                        type="text"
-                        id="foodName"
-                        name="food_name"
-                        placeholder="e.g. Homemade Nasi Lemak"
-                        required
-                    >
-
+                    <label for="{{ form.quantity.id_for_label }}">Available Quantity <span class="required">*</span></label>
+                    {{ form.quantity }}
+                    {% for e in form.quantity.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
                 </div>
+            </div>
 
+            <div class="form-group">
+                <label for="{{ form.description.id_for_label }}">Description <span class="required">*</span></label>
+                {{ form.description }}
+                {% for e in form.description.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+            </div>
 
-                <!-- CATEGORY AND PRICE -->
-                <div class="form-row">
+            <div class="form-group">
+                <label>Food Photo</label>
 
-                    <div class="form-group">
+                <div class="image-upload" onclick="document.getElementById('id_image').click()">
+                    <div class="upload-icon">📷</div>
+                    <h3>Click to {% if food.image %}change{% else %}upload{% endif %} photo</h3>
+                    <p>JPG or PNG</p>
+                    <input type="file" name="image" id="id_image" accept="image/*">
 
-                        <label for="category">
-                            Food Category <span class="required">*</span>
-                        </label>
-
-                        <select id="category" name="category" required>
-
-                            <option value="">Select category</option>
-                            <option value="Main Dishes">Main Dishes</option>
-                            <option value="Snacks">Snacks</option>
-                            <option value="Desserts">Desserts</option>
-                            <option value="Drinks">Drinks</option>
-                            <option value="Baked Goods">Baked Goods</option>
-                            <option value="Others">Others</option>
-
-                        </select>
-
-                    </div>
-
-
-                    <div class="form-group">
-
-                        <label for="price">
-                            Price (RM) <span class="required">*</span>
-                        </label>
-
-                        <input
-                            type="number"
-                            id="price"
-                            name="price"
-                            placeholder="e.g. 5.00"
-                            min="0.01"
-                            step="0.01"
-                            required
-                        >
-
-                    </div>
-
+                    {% if food.image %}
+                        <img id="imagePreview" src="{{ food.image.url }}" alt="Current photo" style="display:block;">
+                    {% else %}
+                        <img id="imagePreview" alt="Preview">
+                    {% endif %}
                 </div>
+                {% for e in form.image.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+            </div>
 
+            <div class="form-buttons">
+                <a href="{% url 'seller_foods' %}" class="cancel-btn">Cancel</a>
+                <button type="submit" class="submit-btn">{% if food %}Save Changes{% else %}Add Food{% endif %}</button>
+            </div>
+        </form>
 
-                <!-- QUANTITY -->
-                <div class="form-group">
+    </section>
 
-                    <label for="quantity">
-                        Available Quantity <span class="required">*</span>
-                    </label>
-
-                    <input
-                        type="number"
-                        id="quantity"
-                        name="quantity"
-                        placeholder="e.g. 20"
-                        min="1"
-                        required
-                    >
-
-                </div>
-
-
-                <!-- DESCRIPTION -->
-                <div class="form-group">
-
-                    <label for="description">
-                        Food Description <span class="required">*</span>
-                    </label>
-
-                    <textarea
-                        id="description"
-                        name="description"
-                        placeholder="Describe your food, ingredients, portion size and anything buyers should know..."
-                        required
-                    ></textarea>
-
-                </div>
-
-
-                <!-- BUTTONS -->
-                <div class="form-buttons">
-
-                    <a href="{% url 'seller_dashboard' %}" class="cancel-btn">
-                        Cancel
-                    </a>
-
-                    <button type="submit" class="submit-btn">
-                        + Add Food Listing
-                    </button>
-
-                </div>
-
-            </form>
-
-        </section>
-
-    </main>
+</main>
 
 </div>
 
 
 <!-- IMAGE PREVIEW -->
 <script>
-
-    const foodImage = document.getElementById('foodImage');
+    const foodImage = document.getElementById('id_image');
     const imagePreview = document.getElementById('imagePreview');
 
-    foodImage.addEventListener('change', function() {
-
+    foodImage.addEventListener('change', function () {
         const file = this.files[0];
-
         if (file) {
-
             imagePreview.src = URL.createObjectURL(file);
             imagePreview.style.display = 'block';
-
-        } else {
-
-            imagePreview.src = '';
-            imagePreview.style.display = 'none';
-
         }
-
     });
-
 </script>
 
 </body>

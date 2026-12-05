@@ -2,7 +2,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
-from .models import BuyerProfile, SellerProfile
+from .models import BuyerProfile, SellerProfile, Food
 
 
 class BuyerSignupForm(UserCreationForm):
@@ -86,3 +86,27 @@ class SellerSignupForm(UserCreationForm):
             )
 
         return user
+
+class FoodForm(forms.ModelForm):
+    class Meta:
+        model = Food
+        fields = ['food_name', 'description', 'category', 'price', 'quantity', 'image']
+        widgets = {
+            'food_name': forms.TextInput(attrs={'placeholder': 'e.g. Nasi Lemak Ayam Berempah'}),
+            'description': forms.Textarea(attrs={'rows': 4, 'placeholder': 'Tell buyers what makes your food special...'}),
+            'price': forms.NumberInput(attrs={'placeholder': '0.00', 'step': '0.01', 'min': '0'}),
+            'quantity': forms.NumberInput(attrs={'min': '0'}),
+        }
+
+class SellerProfileForm(forms.ModelForm):
+    class Meta:
+        model = SellerProfile
+        fields = ['shop_name', 'phone_number', 'food_category',
+                  'business_description', 'pickup_address']
+        widgets = {
+            'shop_name': forms.TextInput(attrs={'placeholder': 'e.g. Dapur Mak Mah'}),
+            'phone_number': forms.TextInput(attrs={'placeholder': 'e.g. 012-3456789'}),
+            'food_category': forms.TextInput(attrs={'placeholder': 'e.g. Kuih, rice meals, baked goods'}),
+            'business_description': forms.Textarea(attrs={'rows': 4, 'placeholder': 'Tell buyers about your homemade food...'}),
+            'pickup_address': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Where buyers can collect their orders'}),
+        }

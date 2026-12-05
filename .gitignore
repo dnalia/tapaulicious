@@ -11,3 +11,10 @@ venv/
 
 # IDE settings
 .vscode/
+
+# Database
+db.sqlite3
+
+# Uploaded media files
+media/
+food_images/

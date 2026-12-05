@@ -590,9 +590,14 @@
                 <span class="menu-text">My Food Listings</span>
             </a>
 
-            <a href="#">
+            <a href="{% url 'seller_orders' %}">
                 <span class="menu-icon">📦</span>
                 <span class="menu-text">Incoming Orders</span>
+            </a>
+
+            <a href="{% url 'seller_meal_plans' %}">
+                <span class="menu-icon">🥗</span>
+                <span class="menu-text">Meal Plans</span>
             </a>
 
             <a href="#">
@@ -698,7 +703,7 @@
                         <div class="stat-icon yellow">📦</div>
                     </div>
 
-                    <h3>0</h3>
+                    <h3>{{ incoming_orders_count }}</h3>
                     <p>Incoming Orders</p>
                 </div>
 
@@ -708,7 +713,7 @@
                         <div class="stat-icon mint">✅</div>
                     </div>
 
-                    <h3>0</h3>
+                    <h3>{{ completed_orders_count }}</h3>
                     <p>Completed Orders</p>
                 </div>
 
@@ -757,7 +762,7 @@
 
 
                 <!-- VIEW ORDERS -->
-                <a href="#" class="action-card">
+                <a href="{% url 'seller_orders' %}" class="action-card">
 
                     <div class="action-icon mint">📦</div>
 
@@ -785,6 +790,35 @@
 
                 </a>
 
+
+                <!-- CREATE MEAL PLAN -->
+                <a href="{% url 'seller_add_meal_plan' %}" class="action-card">
+
+                    <div class="action-icon rose">🥗</div>
+
+                    <div class="action-info">
+                        <h3>Create Meal Plan</h3>
+                        <p>Create a new meal package for your customers.</p>
+                    </div>
+
+                    <span class="action-arrow">→</span>
+
+                </a>
+
+
+                <!-- MANAGE MEAL PLANS -->
+                <a href="{% url 'seller_meal_plans' %}" class="action-card">
+
+                    <div class="action-icon yellow">📋</div>
+
+                    <div class="action-info">
+                        <h3>Manage Meal Plans</h3>
+                        <p>View, edit and delete your meal packages.</p>
+                    </div>
+
+                    <span class="action-arrow">→</span>
+
+                </a>
             </div>
 
         </section>
@@ -850,6 +884,82 @@
 
                     <a href="{% url 'seller_addfood' %}" class="primary-btn">
                         + Add Your First Food
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+       <!-- MEAL PLAN LISTINGS -->
+
+        <section>
+
+            <div class="section-heading">
+                <h2>Your Meal Plans</h2>
+
+                <a href="{% url 'seller_meal_plans' %}">
+                    Manage Meal Plans →
+                </a>
+            </div>
+
+            {% if recent_meal_plans %}
+
+                <div class="food-grid">
+
+                    {% for plan in recent_meal_plans %}
+
+                        <div class="food-card">
+
+                            <div class="food-no-image">🥗</div>
+
+                            <div class="food-details">
+
+                                <span class="food-category">
+                                    {{ plan.duration }}
+                                </span>
+
+                                <h3>{{ plan.plan_name }}</h3>
+
+                                <p>
+                                    {{ plan.description|truncatewords:12 }}
+                                </p>
+
+                                <div class="food-bottom">
+                                    <strong>RM {{ plan.price|floatformat:2 }}</strong>
+
+                                    <span>
+                                        {% if plan.is_active %}
+                                            Active
+                                        {% else %}
+                                            Inactive
+                                        {% endif %}
+                                    </span>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+
+                    <div class="empty-icon">🥗</div>
+
+                    <h3>No Meal Plans Yet</h3>
+
+                    <p>
+                        Start creating meal packages for your customers.
+                    </p>
+
+                    <a href="{% url 'seller_add_meal_plan' %}" class="primary-btn">
+                        + Create Your First Meal Plan
                     </a>
 
                 </div>

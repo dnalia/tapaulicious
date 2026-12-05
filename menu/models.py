@@ -106,6 +106,15 @@ class Order(models.Model):
 
 class OrderItem(models.Model):
 
+    STATUS_CHOICES = [
+        ('Pending', 'Pending'),
+        ('Accepted', 'Accepted'),
+        ('Rejected', 'Rejected'),
+        ('Processing', 'Processing'),
+        ('Completed', 'Completed'),
+        ('Cancelled', 'Cancelled'),
+    ]
+
     order = models.ForeignKey(
         Order,
         on_delete=models.CASCADE,
@@ -119,6 +128,14 @@ class OrderItem(models.Model):
         blank=True
     )
 
+    seller = models.ForeignKey(
+        SellerProfile,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='order_items'
+    )
+
     food_name = models.CharField(max_length=150)
     seller_name = models.CharField(max_length=100)
 
@@ -129,5 +146,54 @@ class OrderItem(models.Model):
 
     quantity = models.PositiveIntegerField()
 
+    seller_status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='Pending'
+    )
+
     def __str__(self):
         return self.food_name
+
+
+class MealPlan(models.Model):
+
+    DURATION_CHOICES = [
+        ('Weekly', 'Weekly'),
+        ('Monthly', 'Monthly'),
+        ('Custom', 'Custom'),
+    ]
+
+    seller = models.ForeignKey(
+        SellerProfile,
+        on_delete=models.CASCADE,
+        related_name='meal_plans'
+    )
+
+    plan_name = models.CharField(max_length=150)
+    description = models.TextField()
+
+    duration = models.CharField(
+        max_length=20,
+        choices=DURATION_CHOICES
+    )
+
+    custom_duration = models.CharField(
+        max_length=100,
+        blank=True
+    )
+
+    menu_details = models.TextField()
+
+    price = models.DecimalField(
+        max_digits=8,
+        decimal_places=2
+    )
+
+    is_active = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.plan_name

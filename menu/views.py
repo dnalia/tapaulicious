@@ -4,8 +4,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from .forms import BuyerSignupForm, SellerSignupForm, FoodForm, SellerProfileForm
 from .models import BuyerProfile
-from .models import SellerProfile, Food, BuyerProfile, Order, OrderItem
-from decimal import Decimal
+from .models import SellerProfile, Food, BuyerProfile, Order, OrderItem, MealPlan
+from decimal import Decimal, InvalidOperation
 from django.db import transaction
 from django.db.models import F
 from functools import wraps
@@ -420,6 +420,7 @@ def checkout(request):
                     OrderItem.objects.create(
                         order=order,
                         food=food,
+                        seller=food.seller,
                         food_name=food.food_name,
                         seller_name=food.seller.shop_name,
                         price=food.price,
@@ -490,13 +491,114 @@ def checkout(request):
 
 @seller_required
 def seller_dashboard(request):
+
     foods = request.seller.foods.order_by('-date_added')
+    order_items = request.seller.order_items.all()
+    meal_plans = request.seller.meal_plans.order_by('-created_at')
 
     return render(request, 'menu/seller_dashboard.html', {
         'seller_profile': request.seller,
+
         'food_count': foods.count(),
         'recent_foods': foods[:4],
+
+        'incoming_orders_count': order_items.filter(
+            seller_status='Pending'
+        ).count(),
+
+        'completed_orders_count': order_items.filter(
+            seller_status='Completed'
+        ).count(),
+
+        'recent_meal_plans': meal_plans[:3],
+        'meal_plan_count': meal_plans.count(),
     })
+
+@seller_required
+def seller_orders(request):
+
+    # Only allow the seller to manage their own order items
+    if request.method == 'POST':
+
+        item_id = request.POST.get('item_id')
+        new_status = request.POST.get('new_status')
+
+        allowed_statuses = [
+            'Accepted',
+            'Rejected',
+            'Processing',
+            'Completed',
+            'Cancelled'
+        ]
+
+        if new_status not in allowed_statuses:
+            messages.error(request, 'Invalid order status.')
+            return redirect('seller_orders')
+
+        order_item = get_object_or_404(
+            OrderItem,
+            id=item_id,
+            seller=request.seller
+        )
+
+        # Check which status changes are allowed
+        allowed_transitions = {
+            'Pending': ['Accepted', 'Rejected'],
+            'Accepted': ['Processing', 'Cancelled'],
+            'Processing': ['Completed', 'Cancelled'],
+        }
+
+        current_status = order_item.seller_status
+
+        if new_status not in allowed_transitions.get(current_status, []):
+
+            messages.error(
+                request,
+                'This order status cannot be changed.'
+            )
+
+        else:
+
+            order_item.seller_status = new_status
+            order_item.save(update_fields=['seller_status'])
+
+            messages.success(
+                request,
+                f'Order #{order_item.order.id} updated to {new_status}.'
+            )
+
+        return redirect('seller_orders')
+
+    # Retrieve only this seller's orders
+    order_items = request.seller.order_items.select_related(
+        'order',
+        'order__buyer',
+        'order__buyer__user',
+        'food'
+    ).order_by('-order__created_at')
+
+    context = {
+        'seller_profile': request.seller,
+        'order_items': order_items,
+        'pending_count': order_items.filter(
+            seller_status='Pending'
+        ).count(),
+        'accepted_count': order_items.filter(
+            seller_status='Accepted'
+        ).count(),
+        'processing_count': order_items.filter(
+            seller_status='Processing'
+        ).count(),
+        'completed_count': order_items.filter(
+            seller_status='Completed'
+        ).count(),
+    }
+
+    return render(
+        request,
+        'menu/seller_orders.html',
+        context
+    )
 
 @seller_required
 def seller_addfood(request):
@@ -554,4 +656,113 @@ def seller_deletefood(request, pk):
 def seller_foods(request):
     return render(request, 'menu/seller_food.html', {
         'foods': request.seller.foods.order_by('-date_added')
+    })
+
+#add meal plan
+@seller_required
+def seller_add_meal_plan(request, pk=None):
+
+    meal_plan = None
+
+    if pk is not None:
+        meal_plan = get_object_or_404(
+            MealPlan,
+            pk=pk,
+            seller=request.seller
+        )
+
+    if request.method == 'POST':
+
+        plan_name = request.POST.get('plan_name', '').strip()
+        description = request.POST.get('description', '').strip()
+        duration = request.POST.get('duration', '')
+        custom_duration = request.POST.get('custom_duration', '').strip()
+        menu_details = request.POST.get('menu_details', '').strip()
+        price_input = request.POST.get('price', '').strip()
+
+        is_active = request.POST.get('is_active') == 'on'
+
+        if not all([
+            plan_name,
+            description,
+            duration,
+            menu_details,
+            price_input
+        ]):
+            messages.error(request, 'Please complete all required fields.')
+
+        elif duration not in ['Weekly', 'Monthly', 'Custom']:
+            messages.error(request, 'Please select a valid duration.')
+
+        elif duration == 'Custom' and not custom_duration:
+            messages.error(request, 'Please specify your custom duration.')
+
+        else:
+            try:
+                price = Decimal(price_input)
+
+                if price <= 0:
+                    raise ValueError
+
+                if price > Decimal('999999.99'):
+                    raise ValueError
+
+                if meal_plan is None:
+                    meal_plan = MealPlan(seller=request.seller)
+
+                meal_plan.plan_name = plan_name
+                meal_plan.description = description
+                meal_plan.duration = duration
+                meal_plan.custom_duration = (
+                    custom_duration if duration == 'Custom' else ''
+                )
+                meal_plan.menu_details = menu_details
+                meal_plan.price = price
+                meal_plan.is_active = is_active
+
+                meal_plan.save()
+
+                messages.success(
+                    request,
+                    f'"{meal_plan.plan_name}" saved successfully!'
+                )
+
+                return redirect('seller_meal_plans')
+
+            except (InvalidOperation, ValueError):
+                messages.error(request, 'Please enter a valid price.')
+
+    return render(request, 'menu/seller_add_meal_plan.html', {
+        'seller_profile': request.seller,
+        'meal_plan': meal_plan,
+    })
+
+#manage meal plan
+@seller_required
+def seller_meal_plans(request):
+
+    if request.method == 'POST':
+
+        plan_id = request.POST.get('plan_id')
+
+        meal_plan = get_object_or_404(
+            MealPlan,
+            pk=plan_id,
+            seller=request.seller
+        )
+
+        meal_plan.delete()
+
+        messages.success(
+            request,
+            'Meal plan deleted successfully.'
+        )
+
+        return redirect('seller_meal_plans')
+
+    meal_plans = request.seller.meal_plans.order_by('-created_at')
+
+    return render(request, 'menu/seller_meal_plans.html', {
+        'seller_profile': request.seller,
+        'meal_plans': meal_plans,
     })

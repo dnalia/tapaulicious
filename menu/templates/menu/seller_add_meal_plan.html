@@ -1,0 +1,383 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Meal Plan | Tapaulicious</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; font-family: 'Nunito', sans-serif; }
+
+        body {
+            margin: 0;
+            background: #FFFCF8;
+            color: #403737;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            background: white;
+            padding: 30px 20px;
+            border-right: 1px solid #F2EAE6;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            color: #DE7272;
+            font-size: 25px;
+            font-weight: 900;
+            text-decoration: none;
+            margin-bottom: 45px;
+        }
+
+        .sidebar-label {
+            color: #B7AAAA;
+            font-size: 11px;
+            font-weight: 900;
+            margin-bottom: 15px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            gap: 13px;
+            align-items: center;
+            padding: 13px 15px;
+            margin-bottom: 8px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #817575;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: #FFF0EC;
+            color: #DE7272;
+        }
+
+        .sidebar-bottom { margin-top: auto; }
+
+        .seller-mini-profile {
+            padding: 15px 5px;
+            border-top: 1px solid #F2EAE6;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .seller-mini-profile span {
+            display: block;
+            color: #A99D9D;
+            font-size: 11px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: #FFF0EC;
+            color: #DE7272;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 40px;
+            max-width: 1200px;
+        }
+
+        .heading h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 900;
+        }
+
+        .heading p {
+            color: #9B8E8E;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+
+        .form-card {
+            background: white;
+            border: 1px solid #F1E8E4;
+            border-radius: 18px;
+            padding: 30px;
+            margin-top: 25px;
+            max-width: 850px;
+        }
+
+        .form-card h2 {
+            font-size: 19px;
+            margin: 0 0 22px;
+        }
+
+        .form-group { margin-bottom: 19px; }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 900;
+            margin-bottom: 7px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #E9DEDA;
+            border-radius: 10px;
+            background: #FFFCFA;
+            font-size: 13px;
+            color: #403737;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #DE7272;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .help-text {
+            font-size: 11px;
+            color: #A39696;
+            margin-top: 5px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .checkbox-row input {
+            width: auto;
+            accent-color: #DE7272;
+        }
+
+        .checkbox-row label { margin: 0; }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .save-btn {
+            background: #DE7272;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 10px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .cancel-btn {
+            background: #FFF0EC;
+            color: #C45D5D;
+            padding: 12px 22px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 900;
+            font-size: 13px;
+        }
+
+        .message {
+            padding: 12px 15px;
+            margin-top: 15px;
+            border-radius: 10px;
+            background: #FFF0EC;
+            color: #C45D5D;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        @media(max-width: 700px) {
+            .sidebar { width: 70px; padding: 25px 10px; }
+            .logo { font-size: 0; text-align: center; }
+            .logo::first-letter { font-size: 25px; }
+            .sidebar-label, .menu-text, .seller-mini-profile { display: none; }
+            .sidebar-menu a { justify-content: center; padding: 13px 5px; }
+            .main-content { margin-left: 70px; padding: 25px 15px; }
+            .form-card { padding: 20px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <a href="{% url 'home' %}" class="logo">tapaulicious.</a>
+
+    <p class="sidebar-label">MAIN MENU</p>
+
+    <div class="sidebar-menu">
+        <a href="{% url 'seller_dashboard' %}">🏠 <span class="menu-text">Dashboard</span></a>
+        <a href="{% url 'seller_foods' %}">🍱 <span class="menu-text">My Food Listings</span></a>
+        <a href="{% url 'seller_orders' %}">📦 <span class="menu-text">Incoming Orders</span></a>
+        <a href="{% url 'seller_meal_plans' %}" class="active">🥗 <span class="menu-text">Meal Plans</span></a>
+        <a href="#">🔔 <span class="menu-text">Notifications</span></a>
+        <a href="{% url 'seller_shop_profile' %}">🏪 <span class="menu-text">Shop Profile</span></a>
+    </div>
+
+    <div class="sidebar-bottom">
+        <div class="seller-mini-profile">
+            {{ request.user.first_name|default:request.user.username }}
+            <span>Seller Account</span>
+        </div>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="logout-btn" type="submit">↪ Log Out</button>
+        </form>
+    </div>
+
+</aside>
+
+
+<main class="main-content">
+
+    <div class="heading">
+        <h1>{% if meal_plan %}Edit Meal Plan{% else %}Create Meal Plan{% endif %} 🥗</h1>
+        <p>Create a meal package for your customers.</p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="form-card">
+
+        <h2>Meal Plan Information</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="plan_name">Meal Plan Name *</label>
+                <input
+                    type="text"
+                    id="plan_name"
+                    name="plan_name"
+                    placeholder="Example: Healthy Weekly Meal Plan"
+                    value="{{ meal_plan.plan_name|default:'' }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description *</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    placeholder="Describe your meal plan..."
+                    required
+                >{{ meal_plan.description|default:'' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="duration">Plan Duration *</label>
+                <select id="duration" name="duration" required>
+                    <option value="">Select duration</option>
+                    <option value="Weekly" {% if meal_plan.duration == 'Weekly' %}selected{% endif %}>Weekly</option>
+                    <option value="Monthly" {% if meal_plan.duration == 'Monthly' %}selected{% endif %}>Monthly</option>
+                    <option value="Custom" {% if meal_plan.duration == 'Custom' %}selected{% endif %}>Custom</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="customDurationGroup">
+                <label for="custom_duration">Custom Duration</label>
+                <input
+                    type="text"
+                    id="custom_duration"
+                    name="custom_duration"
+                    placeholder="Example: 3 days, 2 weeks"
+                    value="{{ meal_plan.custom_duration|default:'' }}"
+                >
+                <p class="help-text">Only required when Custom is selected.</p>
+            </div>
+
+            <div class="form-group">
+                <label for="menu_details">Menu Details *</label>
+                <textarea
+                    id="menu_details"
+                    name="menu_details"
+                    placeholder="Example: Monday - Chicken rice&#10;Tuesday - Fried noodles&#10;Wednesday - Grilled chicken"
+                    required
+                >{{ meal_plan.menu_details|default:'' }}</textarea>
+                <p class="help-text">List the meals included in this package.</p>
+            </div>
+
+            <div class="form-group">
+                <label for="price">Price (RM) *</label>
+                <input
+                    type="number"
+                    id="price"
+                    name="price"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="Example: 50.00"
+                    value="{{ meal_plan.price|default:'' }}"
+                    required
+                >
+            </div>
+
+            <div class="checkbox-row">
+                <input
+                    type="checkbox"
+                    id="is_active"
+                    name="is_active"
+                    {% if meal_plan %}
+                        {% if meal_plan.is_active %}checked{% endif %}
+                    {% else %}
+                        checked
+                    {% endif %}
+                >
+                <label for="is_active">Make this meal plan available to customers</label>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="save-btn">
+                    {% if meal_plan %}Save Changes{% else %}Create Meal Plan{% endif %}
+                </button>
+
+                <a href="{% url 'seller_meal_plans' %}" class="cancel-btn">Cancel</a>
+            </div>
+
+        </form>
+
+    </div>
+
+</main>
+
+<script>
+    const durationSelect = document.getElementById('duration');
+    const customGroup = document.getElementById('customDurationGroup');
+
+    function toggleCustomDuration() {
+        customGroup.style.display =
+            durationSelect.value === 'Custom' ? 'block' : 'none';
+    }
+
+    durationSelect.addEventListener('change', toggleCustomDuration);
+    toggleCustomDuration();
+</script>
+
+</body>
+</html>

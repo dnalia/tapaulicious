@@ -25,6 +25,7 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            scroll-behavior: smooth;
         }
 
         body {
@@ -33,36 +34,38 @@
             color: var(--dark);
         }
 
-        nav {
+        /* NAVBAR */
+        .navbar {
             background: white;
-            padding: 18px 8%;
+            padding: 18px 7%;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
 
         .logo {
-            font-size: 27px;
+            font-size: 25px;
             font-weight: 900;
             color: var(--rose);
             text-decoration: none;
         }
 
-        .logo span {
-            color: var(--dark);
-        }
-
         .nav-links {
             display: flex;
-            gap: 25px;
             align-items: center;
+            gap: 25px;
         }
 
         .nav-links a {
             text-decoration: none;
             color: var(--dark);
+            font-size: 14px;
             font-weight: 800;
+            transition: 0.3s;
         }
 
         .nav-links a:hover {
@@ -72,47 +75,56 @@
         .login-btn {
             background: var(--rose);
             color: white !important;
-            padding: 11px 25px;
-            border-radius: 30px;
+            padding: 9px 18px;
+            border-radius: 20px;
             border: none;
-            font-family: 'Nunito', sans-serif;
+            font-family: inherit;
+            font-size: 14px;
             font-weight: 800;
             cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .login-btn:hover {
+            background: #c85e5e;
+        }
+
+        /* MAIN CONTAINER */
+        .container {
+            width: 86%;
+            max-width: 1250px;
+            margin: auto;
         }
 
         /* WELCOME */
-        .welcome {
-            padding: 55px 8%;
-            background: var(--yellow);
+        .welcome-section {
+            padding: 45px 0 0;
         }
 
-        .welcome h1 {
-            font-size: 42px;
+        .welcome-section h1 {
+            font-size: 32px;
             font-weight: 900;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
-        .welcome h1 span {
+        .welcome-section h1 span {
             color: var(--rose);
         }
 
-        .welcome p {
-            color: #685d56;
-            font-size: 17px;
+        .welcome-section p {
+            color: var(--muted);
+            font-size: 15px;
         }
 
         /* SEARCH */
-        .search-section {
-            padding: 35px 8% 15px;
-        }
-
         .search-box {
-            display: flex;
+            margin: 15px 0 45px;
             background: white;
-            border: 2px solid #f1e8df;
-            border-radius: 15px;
-            padding: 15px 20px;
-            gap: 12px;
+            padding: 13px 20px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
         }
 
         .search-box input {
@@ -120,51 +132,61 @@
             outline: none;
             width: 100%;
             font-family: inherit;
-            font-size: 16px;
+            font-size: 15px;
+            padding: 5px;
+            background: transparent;
         }
 
-        /* GENERAL SECTION */
-        section {
-            padding: 35px 8%;
+        .search-icon {
+            font-size: 20px;
+            margin-right: 10px;
         }
 
+        /* SECTION HEADING */
         .section-heading {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 25px;
+            margin-bottom: 22px;
         }
 
         .section-heading h2 {
-            font-size: 27px;
+            font-size: 25px;
             font-weight: 900;
         }
 
         .section-heading a {
-            color: var(--rose);
             text-decoration: none;
-            font-weight: 900;
+            color: var(--rose);
+            font-weight: 800;
+            font-size: 14px;
         }
 
         /* CATEGORIES */
+        .categories-section {
+            margin-bottom: 55px;
+        }
+
         .category-grid {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             gap: 18px;
         }
 
-        .category {
+        .category-card {
             background: white;
+            padding: 25px 12px;
             border-radius: 18px;
-            padding: 25px 10px;
             text-align: center;
-            border: 1px solid #f1e8df;
+            text-decoration: none;
+            color: var(--dark);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
             transition: 0.3s;
         }
 
-        .category:hover {
+        .category-card:hover {
             transform: translateY(-5px);
-            background: var(--yellow);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
         }
 
         .category-icon {
@@ -172,11 +194,16 @@
             margin-bottom: 10px;
         }
 
-        .category h3 {
-            font-size: 15px;
+        .category-card h3 {
+            font-size: 14px;
+            font-weight: 900;
         }
 
         /* FOOD CARDS */
+        .popular-section {
+            margin-bottom: 65px;
+        }
+
         .food-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -185,20 +212,22 @@
 
         .food-card {
             background: white;
-            border-radius: 20px;
+            border-radius: 18px;
             overflow: hidden;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
             transition: 0.3s;
         }
 
         .food-card:hover {
-            transform: translateY(-6px);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
         }
 
         .food-card img {
             width: 100%;
             height: 210px;
             object-fit: cover;
+            display: block;
         }
 
         .food-info {
@@ -206,20 +235,23 @@
         }
 
         .food-info h3 {
-            font-size: 20px;
-            margin-bottom: 6px;
+            font-size: 18px;
+            font-weight: 900;
+            margin-bottom: 7px;
         }
 
-        .food-info p {
-            color: var(--muted);
-            font-size: 14px;
-            margin-bottom: 15px;
+        .seller-name {
+            color: var(--rose);
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 10px;
         }
 
         .food-bottom {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            margin-top: 18px;
         }
 
         .price {
@@ -229,34 +261,42 @@
         }
 
         .add-btn {
-            border: none;
             background: var(--rose);
             color: white;
-            padding: 9px 16px;
+            border: none;
+            padding: 9px 20px;
             border-radius: 20px;
+            font-family: inherit;
             font-weight: 900;
             cursor: pointer;
-            font-family: inherit;
+            transition: 0.3s;
+        }
+
+        .add-btn:hover {
+            background: #c85e5e;
         }
 
         /* SUBSCRIPTION */
         .subscription {
             background: var(--mint);
-            border-radius: 25px;
-            padding: 40px;
+            border-radius: 20px;
+            padding: 30px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 25px;
+            margin-bottom: 60px;
         }
 
         .subscription h2 {
-            font-size: 29px;
+            font-size: 23px;
+            font-weight: 900;
             margin-bottom: 10px;
         }
 
         .subscription p {
             color: #526b62;
+            font-size: 14px;
             line-height: 1.7;
         }
 
@@ -264,23 +304,42 @@
             background: var(--rose);
             color: white;
             text-decoration: none;
-            padding: 14px 25px;
+            padding: 13px 22px;
             border-radius: 30px;
             font-weight: 900;
+            font-size: 14px;
             white-space: nowrap;
+            transition: 0.3s;
         }
 
+        .subscribe-btn:hover {
+            background: #c85e5e;
+        }
+
+        /* FOOTER */
         footer {
             background: var(--dark);
             color: white;
             text-align: center;
-            padding: 30px;
-            margin-top: 50px;
+            padding: 25px 15px;
+            font-size: 13px;
+        }
+
+        footer h2 {
+            color: var(--peach);
+            font-weight: 900;
+            font-size: 22px;
+            margin-bottom: 8px;
         }
 
         footer p {
             color: #ddd;
-            margin-top: 8px;
+            margin-top: 6px;
+        }
+
+        footer p span {
+            color: var(--peach);
+            font-weight: 900;
         }
 
         /* SIGNUP AND LOGIN MODAL */
@@ -423,26 +482,46 @@
         }
 
         .success-message {
-            background: #e5f7ed;
-            color: #237a48;
+            background: var(--mint);
+            color: #24594B;
+            border-left: 5px solid #65B99F;
             padding: 12px;
             border-radius: 10px;
             font-size: 14px;
+            font-weight: 800;
             margin-bottom: 18px;
             text-align: center;
         }
 
         .login-error {
-            color: #c0392b;
-            background: #fdecea;
+            color: #A33D3D;
+            background: #FFE0E0;
+            border-left: 5px solid var(--rose);
             padding: 10px;
             border-radius: 10px;
             font-size: 13px;
+            font-weight: 800;
             margin-bottom: 15px;
         }
 
-        @media(max-width: 768px) {
-            nav {
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .category-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .food-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .nav-links {
+                gap: 12px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 15px 5%;
                 flex-direction: column;
                 gap: 15px;
             }
@@ -450,7 +529,19 @@
             .nav-links {
                 flex-wrap: wrap;
                 justify-content: center;
-                gap: 15px;
+                gap: 12px;
+            }
+
+            .nav-links a {
+                font-size: 12px;
+            }
+
+            .container {
+                width: 90%;
+            }
+
+            .welcome-section h1 {
+                font-size: 25px;
             }
 
             .category-grid {
@@ -466,12 +557,12 @@
                 text-align: center;
             }
 
-            .welcome h1 {
-                font-size: 32px;
+            .section-heading h2 {
+                font-size: 21px;
             }
         }
 
-        @media(max-width: 550px) {
+        @media (max-width: 550px) {
             .signup-box {
                 padding: 30px 20px;
             }
@@ -487,8 +578,10 @@
 <body>
 
     <!-- NAVBAR -->
-    <nav>
-        <a href="{% url 'home' %}" class="logo">Tapau<span>licious.</span></a>
+    <nav class="navbar">
+        <a href="{% url 'home' %}" class="logo">
+            Tapaulicious.
+        </a>
 
         <div class="nav-links">
             <a href="{% url 'home' %}">Home</a>
@@ -499,132 +592,141 @@
         </div>
     </nav>
 
-    <!-- WELCOME -->
-    <header class="welcome">
-        <h1>Hungry? Let's find <span>your meal!</span> 🍱</h1>
-        <p>Discover delicious homemade meals prepared by local home cooks.</p>
-    </header>
+    <main class="container">
 
-    <!-- SEARCH -->
-    <div class="search-section">
+        <!-- WELCOME -->
+        <header class="welcome-section">
+            <h1>Hungry? Let's find <span>your meal!</span> 🍱</h1>
+            <p>Discover delicious homemade meals prepared by local home cooks.</p>
+        </header>
+
+        <!-- SEARCH -->
         <div class="search-box">
-            🔍
-            <input type="text" placeholder="Search for food, dishes or home cooks...">
-        </div>
-    </div>
-
-    <!-- CATEGORIES -->
-    <section id="categories">
-        <div class="section-heading">
-            <h2>Food Categories</h2>
-            <a href="#popular">View all →</a>
+            <span class="search-icon">🔍</span>
+            <input type="text" id="foodSearch"
+                   placeholder="Search for food, dishes or home cooks...">
         </div>
 
-        <div class="category-grid">
-            <div class="category">
-                <div class="category-icon">🍚</div>
-                <h3>Rice & Meals</h3>
+        <!-- FOOD CATEGORIES -->
+        <section class="categories-section" id="categories">
+
+            <div class="section-heading">
+                <h2>Food Categories</h2>
+                <a href="#popular">View all →</a>
             </div>
 
-            <div class="category">
-                <div class="category-icon">🍜</div>
-                <h3>Noodles</h3>
+            <div class="category-grid">
+
+                <a href="#popular" class="category-card">
+                    <div class="category-icon">🍚</div>
+                    <h3>Rice & Meals</h3>
+                </a>
+
+                <a href="#popular" class="category-card">
+                    <div class="category-icon">🍜</div>
+                    <h3>Noodles</h3>
+                </a>
+
+                <a href="#popular" class="category-card">
+                    <div class="category-icon">🍗</div>
+                    <h3>Chicken</h3>
+                </a>
+
+                <a href="#popular" class="category-card">
+                    <div class="category-icon">🥗</div>
+                    <h3>Healthy Food</h3>
+                </a>
+
+                <a href="#popular" class="category-card">
+                    <div class="category-icon">🍰</div>
+                    <h3>Desserts</h3>
+                </a>
+
+            </div>
+        </section>
+
+        <!-- POPULAR FOOD -->
+        <section class="popular-section" id="popular">
+
+            <div class="section-heading">
+                <h2>Popular Homemade Meals</h2>
+                <a href="#popular">View all →</a>
             </div>
 
-            <div class="category">
-                <div class="category-icon">🍗</div>
-                <h3>Chicken</h3>
-            </div>
+            <div class="food-grid" id="foodGrid">
 
-            <div class="category">
-                <div class="category-icon">🥗</div>
-                <h3>Healthy Food</h3>
-            </div>
+                <div class="food-card">
+                    <img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?w=700" alt="Rice meal">
 
-            <div class="category">
-                <div class="category-icon">🍰</div>
-                <h3>Desserts</h3>
-            </div>
-        </div>
-    </section>
+                    <div class="food-info">
+                        <h3>Homemade Chicken Rice</h3>
+                        <p class="seller-name">👩‍🍳 Mama's Kitchen</p>
 
-    <!-- POPULAR FOOD -->
-    <section id="popular">
-        <div class="section-heading">
-            <h2>Popular Homemade Meals</h2>
-            <a href="#popular">View all →</a>
-        </div>
-
-        <div class="food-grid">
-
-            <div class="food-card">
-                <img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?w=700" alt="Rice meal">
-
-                <div class="food-info">
-                    <h3>Homemade Chicken Rice</h3>
-                    <p>👩‍🍳 Mama's Kitchen</p>
-
-                    <div class="food-bottom">
-                        <span class="price">RM 8.00</span>
-                        <button class="add-btn" type="button">+ Add</button>
+                        <div class="food-bottom">
+                            <span class="price">RM 8.00</span>
+                            <button class="add-btn" type="button"
+                                    onclick="openSignup()">+ Add</button>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="food-card">
-                <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=700" alt="Noodles">
+                <div class="food-card">
+                    <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=700" alt="Noodles">
 
-                <div class="food-info">
-                    <h3>Homemade Fried Noodles</h3>
-                    <p>👩‍🍳 Dapur Kak Ana</p>
+                    <div class="food-info">
+                        <h3>Homemade Fried Noodles</h3>
+                        <p class="seller-name">👩‍🍳 Dapur Kak Ana</p>
 
-                    <div class="food-bottom">
-                        <span class="price">RM 7.00</span>
-                        <button class="add-btn" type="button">+ Add</button>
+                        <div class="food-bottom">
+                            <span class="price">RM 7.00</span>
+                            <button class="add-btn" type="button"
+                                    onclick="openSignup()">+ Add</button>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="food-card">
-                <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=700" alt="Healthy meal">
+                <div class="food-card">
+                    <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=700" alt="Healthy meal">
 
-                <div class="food-info">
-                    <h3>Healthy Lunch Bowl</h3>
-                    <p>👩‍🍳 Homemade by Sarah</p>
+                    <div class="food-info">
+                        <h3>Healthy Lunch Bowl</h3>
+                        <p class="seller-name">👩‍🍳 Homemade by Sarah</p>
 
-                    <div class="food-bottom">
-                        <span class="price">RM 10.00</span>
-                        <button class="add-btn" type="button">+ Add</button>
+                        <div class="food-bottom">
+                            <span class="price">RM 10.00</span>
+                            <button class="add-btn" type="button"
+                                    onclick="openSignup()">+ Add</button>
+                        </div>
                     </div>
                 </div>
+
             </div>
+        </section>
 
-        </div>
-    </section>
+        <!-- SUBSCRIPTION -->
+        <section id="subscriptions" style="padding: 0;">
+            <div class="subscription">
 
-    <!-- SUBSCRIPTION -->
-    <section id="subscriptions">
-        <div class="subscription">
+                <div>
+                    <h2>🍱 Make Mealtime Easier!</h2>
+                    <p>
+                        Subscribe to homemade meal plans and enjoy convenient
+                        meals throughout your week. Less hassle, more savings!
+                    </p>
+                </div>
 
-            <div>
-                <h2>🍱 Make Mealtime Easier!</h2>
+                <a href="{% url 'meal_plan' %}" class="subscribe-btn">Explore Meal Plans →</a>
 
-                <p>
-                    Subscribe to homemade meal plans and enjoy convenient
-                    meals throughout your week. Less hassle, more savings!
-                </p>
             </div>
+        </section>
 
-            <a href="{% url 'meal_plan' %}" class="subscribe-btn">Explore Meal Plans →</a>
-
-        </div>
-    </section>
+    </main>
 
     <!-- FOOTER -->
     <footer>
-        <h2 style="color: #DE7272;">Tapaulicious.</h2>
+        <h2>Tapaulicious.</h2>
         <p>Homemade Goodness, Just for You!</p>
-        <p>© 2026 Tapaulicious. All rights reserved.</p>
+        <p>© 2026 <span>Tapaulicious</span>. All rights reserved.</p>
     </footer>
 
 
@@ -830,6 +932,24 @@
             document.getElementById('loginView').style.display = 'none';
             document.getElementById('signupView').style.display = 'block';
         }
+
+        const searchInput = document.getElementById('foodSearch');
+        const foodCards = document.querySelectorAll('.food-card');
+
+        searchInput.addEventListener('input', function () {
+            const searchValue = this.value.toLowerCase();
+
+            foodCards.forEach(function (card) {
+                const foodName = card.querySelector('h3').textContent.toLowerCase();
+                const sellerName = card.querySelector('.seller-name').textContent.toLowerCase();
+
+                if (foodName.includes(searchValue) || sellerName.includes(searchValue)) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
 
     </script>
 

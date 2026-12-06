@@ -7,6 +7,11 @@ class BuyerProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     phone_number = models.CharField(max_length=15)
     delivery_address = models.TextField()
+    profile_picture = models.ImageField(
+        upload_to='buyer_profile/',
+        blank=True,
+        null=True
+    )
 
     def __str__(self):
         return self.user.username

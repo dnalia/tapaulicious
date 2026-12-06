@@ -2,8 +2,7 @@ from django.shortcuts import render, redirect ,get_object_or_404
 from django.contrib.auth import authenticate, login,logout
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from .forms import BuyerSignupForm, SellerSignupForm, FoodForm, SellerProfileForm
-from .models import BuyerProfile
+from .forms import BuyerSignupForm, SellerSignupForm, FoodForm, SellerProfileForm,BuyerProfileForm
 from .models import SellerProfile, Food, BuyerProfile, Order, OrderItem, MealPlan
 from decimal import Decimal, InvalidOperation
 from django.db import transaction
@@ -266,27 +265,96 @@ def buyer_dashboard(request):
 # BUYER PROFILE
 @login_required(login_url='buyer')
 def buyer_profile(request):
-
-    profile = BuyerProfile.objects.filter(
-        user=request.user
-    ).first()
+    profile = BuyerProfile.objects.filter(user=request.user).first()
 
     if profile is None:
         return redirect('buyer')
 
+    if request.method == 'POST':
+        form = BuyerProfileForm(
+            request.POST,
+            request.FILES,
+            instance=profile,
+            user=request.user
+        )
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Your profile has been updated successfully!')
+            return redirect('buyer_profile')
+
+        messages.error(request, 'Please check your information and try again.')
+
+    else:
+        form = BuyerProfileForm(
+            instance=profile,
+            user=request.user
+        )
+
     return render(request, 'menu/buyer_profile.html', {
-        'buyer_profile': profile
+        'buyer_profile': profile,
+        'form': form
     })
 
-# BUYER LOGOUT
-@login_required(login_url='buyer')
-def buyer_logout(request):
+#DELETE BUYER ACC
 
+@login_required(login_url='buyer')
+def delete_buyer_account(request):
     if request.method == 'POST':
+        user = request.user
+
+        # Delete the buyer account
+        user.delete()
+
+        # Log out the deleted user
         logout(request)
+
+        messages.success(request, 'Your account has been deleted successfully.')
+        return redirect('home')
+
+    return redirect('buyer_profile')
+
+
+@login_required(login_url='buyer')
+def my_orders(request):
+    buyer_profile = BuyerProfile.objects.filter(user=request.user).first()
+
+    if buyer_profile is None:
         return redirect('buyer')
 
-    return redirect('buyer_dashboard')
+    orders = Order.objects.filter(
+        buyer=buyer_profile
+    ).prefetch_related('items').order_by('-created_at')
+
+    return render(request, 'menu/my_orders.html', {
+        'buyer_profile': buyer_profile,
+        'orders': orders
+    })
+
+
+
+@login_required(login_url='buyer')
+def order_details(request, order_id):
+    buyer_profile = BuyerProfile.objects.filter(user=request.user).first()
+
+    if buyer_profile is None:
+        return redirect('buyer')
+
+    order = get_object_or_404(
+        Order.objects.prefetch_related('items__food'),
+        id=order_id,
+        buyer=buyer_profile
+    )
+
+    return render(request, 'menu/order_details.html', {
+        'buyer_profile': buyer_profile,
+        'order': order
+    })
+
+@login_required(login_url='buyer')
+def buyer_logout(request):
+    logout(request)
+    return redirect('buyer')
 
 def seller(request):
     return render(request, 'menu/seller.html')
@@ -445,7 +513,7 @@ def checkout(request):
 
             messages.success(
                 request,
-                f'Order #{order.id} placed successfully!'
+                'Order placed successfully! Thank you for your order. Your homemade food is being prepared with love. ❤️'
             )
 
             return redirect('buyer_dashboard')
@@ -602,14 +670,16 @@ def seller_orders(request):
 
 @seller_required
 def seller_addfood(request):
+    seller_profile=SellerProfile.objects.get(user=request.user)
     form = FoodForm(request.POST or None, request.FILES or None)
 
-    if request.method == 'POST' and form.is_valid():
-        food = form.save(commit=False)
-        food.seller = request.seller
-        food.save()
+    if request.method == 'POST':
+        if form.is_valid():
+            food = form.save(commit=False)
+            food.seller = seller_profile
+            food.save()
 
-        return redirect('seller_dashboard')
+            return redirect('seller_dashboard')
 
     return render(request, 'menu/seller_addfood.html', {'form': form})
 

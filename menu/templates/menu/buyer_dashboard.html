@@ -499,6 +499,7 @@
             <a href="#categories">Categories</a>
             <a href="#popular">Explore Food</a>
             <a href="{% url 'view_cart' %}">My Cart</a>
+            <a href="{% url 'my_orders' %}">My Orders</a>
             <a href="{% url 'buyer_profile' %}">My Profile</a>
 
             <a href="{% url 'buyer_logout' %}" class="logout-btn"
@@ -667,44 +668,6 @@
             </div>
         </section>
 
-        <!-- ACCOUNT INFORMATION -->
-        <section class="account-section">
-
-            <h2>My Account Information 👤</h2>
-
-            <div class="account-details">
-
-                <div class="account-item">
-                    <small>Full Name</small>
-                    <p>
-                        {{ buyer_profile.user.first_name }}
-                        {{ buyer_profile.user.last_name }}
-                    </p>
-                </div>
-
-                <div class="account-item">
-                    <small>Username</small>
-                    <p>{{ buyer_profile.user.username }}</p>
-                </div>
-
-                <div class="account-item">
-                    <small>Email Address</small>
-                    <p>{{ buyer_profile.user.email }}</p>
-                </div>
-
-                <div class="account-item">
-                    <small>Phone Number</small>
-                    <p>{{ buyer_profile.phone_number }}</p>
-                </div>
-
-                <div class="account-item">
-                    <small>Delivery Address</small>
-                    <p>{{ buyer_profile.delivery_address }}</p>
-                </div>
-
-            </div>
-
-        </section>
 
     </main>
 

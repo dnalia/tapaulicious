@@ -1,0 +1,473 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | Tapaulicious</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --rose: #DE7272;
+            --peach: #FFCA88;
+            --mint: #B4E4D6;
+            --cream: #FFFCF8;
+            --dark: #403737;
+            --muted: #827777;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--cream);
+            color: var(--dark);
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 900;
+            color: var(--rose);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-size: 14px;
+            font-weight: 800;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--rose);
+        }
+
+        .logout-btn {
+            background: var(--rose);
+            color: white !important;
+            padding: 9px 18px;
+            border-radius: 20px;
+        }
+
+        /* MAIN CONTAINER */
+        .container {
+            width: 86%;
+            max-width: 1100px;
+            margin: auto;
+            min-height: 75vh;
+        }
+
+        .page-heading {
+            padding: 45px 0 30px;
+        }
+
+        .page-heading h1 {
+            font-size: 32px;
+            font-weight: 900;
+        }
+
+        .page-heading h1 span {
+            color: var(--rose);
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            margin-top: 7px;
+        }
+
+        /* ORDER CARD */
+        .order-card {
+            background: white;
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 22px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            border: 1px solid #F4EEEE;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #F1EAEA;
+        }
+
+        .order-id {
+            font-size: 19px;
+            font-weight: 900;
+        }
+
+        .order-date {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        /* ORDER STATUS */
+        .status {
+            padding: 7px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .status.pending {
+            background: #FFF0D6;
+            color: #93601B;
+        }
+
+        .status.processing {
+            background: #E4F0FF;
+            color: #315C8A;
+        }
+
+        .status.completed {
+            background: var(--mint);
+            color: #24594B;
+        }
+
+        .status.cancelled {
+            background: #FFE0E0;
+            color: #A33D3D;
+        }
+
+        /* ORDER ITEMS */
+        .order-items {
+            padding: 18px 0;
+        }
+
+        .order-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 15px 0;
+            padding: 5px 0;
+        }
+
+        .food-image,
+        .food-placeholder {
+            width: 85px;
+            height: 85px;
+            border-radius: 12px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .food-placeholder {
+            background: #FFF6A9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        .food-info {
+            flex: 1;
+        }
+
+        .food-info h4 {
+            margin: 0 0 8px;
+            color: var(--dark);
+            font-size: 15px;
+            font-weight: 900;
+        }
+
+        .food-info p {
+            margin: 3px 0;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* ORDER FOOTER */
+        .order-footer {
+            border-top: 1px solid #F1EAEA;
+            padding-top: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .total-label {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .total-price {
+            color: var(--rose);
+            font-size: 21px;
+            font-weight: 900;
+        }
+
+        .details-btn {
+            display: inline-block;
+            background: var(--rose);
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 22px;
+            font-size: 13px;
+            font-weight: 900;
+            transition: 0.3s;
+        }
+
+        .details-btn:hover {
+            background: #c85e5e;
+            transform: translateY(-2px);
+        }
+
+        /* EMPTY ORDERS */
+        .empty-orders {
+            background: white;
+            border-radius: 18px;
+            padding: 55px 20px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.04);
+            margin-bottom: 50px;
+        }
+
+        .empty-orders .icon {
+            font-size: 55px;
+            margin-bottom: 15px;
+        }
+
+        .empty-orders h2 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .empty-orders p {
+            color: var(--muted);
+            margin-bottom: 20px;
+        }
+
+        .shop-btn {
+            display: inline-block;
+            background: var(--rose);
+            color: white;
+            text-decoration: none;
+            padding: 11px 22px;
+            border-radius: 22px;
+            font-weight: 900;
+        }
+
+        /* FOOTER */
+        footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 25px 15px;
+            font-size: 13px;
+            margin-top: 50px;
+        }
+
+        footer span {
+            color: var(--peach);
+            font-weight: 900;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 700px) {
+            .navbar {
+                padding: 15px 5%;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 12px;
+            }
+
+            .nav-links a {
+                font-size: 12px;
+            }
+
+            .container {
+                width: 90%;
+            }
+
+            .page-heading h1 {
+                font-size: 26px;
+            }
+
+            .order-header {
+                align-items: flex-start;
+            }
+
+            .order-card {
+                padding: 18px;
+            }
+
+            .order-footer {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .food-image,
+            .food-placeholder {
+                width: 75px;
+                height: 75px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="{% url 'buyer_dashboard' %}" class="logo">Tapaulicious.</a>
+
+        <div class="nav-links">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'buyer_dashboard' %}">Explore Food</a>
+            <a href="{% url 'view_cart' %}">My Cart</a>
+            <a href="{% url 'my_orders' %}" class="active">My Orders</a>
+            <a href="{% url 'buyer_profile' %}">My Profile</a>
+
+            <a href="{% url 'buyer_logout' %}" class="logout-btn"
+               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                Logout
+            </a>
+
+            <form id="logout-form" method="POST" action="{% url 'buyer_logout' %}" style="display:none;">
+                {% csrf_token %}
+            </form>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+
+        <section class="page-heading">
+            <h1>My <span>Orders</span> 🛍️</h1>
+            <p>Keep track of your homemade food orders here.</p>
+        </section>
+
+        {% for order in orders %}
+
+            <div class="order-card">
+
+                <!-- ORDER HEADER -->
+                <div class="order-header">
+                    <div>
+                        <h2 class="order-id">Order #{{ order.id }}</h2>
+
+                        <p class="order-date">
+                            Placed on {{ order.created_at|date:"d M Y, h:i A" }}
+                        </p>
+                    </div>
+
+                    <span class="status {{ order.status|lower }}">
+                        {{ order.status }}
+                    </span>
+                </div>
+
+                <!-- ORDER ITEMS -->
+                <div class="order-items">
+
+                    {% for item in order.items.all %}
+
+                        <div class="order-item">
+
+                            {% if item.food and item.food.image %}
+                                <img src="{{ item.food.image.url }}"
+                                     alt="{{ item.food_name }}"
+                                     class="food-image">
+                            {% else %}
+                                <div class="food-placeholder">🍽️</div>
+                            {% endif %}
+
+                            <div class="food-info">
+                                <h4>{{ item.food_name }}</h4>
+                                <p>Quantity: {{ item.quantity }}</p>
+                                <p>RM {{ item.price|floatformat:2 }}</p>
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <!-- ORDER FOOTER -->
+                <div class="order-footer">
+                    <div>
+                        <p class="total-label">Total Amount</p>
+                        <p class="total-price">
+                            RM {{ order.total_price|floatformat:2 }}
+                        </p>
+                    </div>
+
+                    <a href="{% url 'order_details' order.id %}" class="details-btn">
+                        View Details →
+                    </a>
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-orders">
+                <div class="icon">🛍️</div>
+                <h2>No Orders Yet</h2>
+
+                <p>
+                    You haven't placed any orders.
+                    Start exploring delicious homemade food!
+                </p>
+
+                <a href="{% url 'buyer_dashboard' %}" class="shop-btn">
+                    Explore Food
+                </a>
+            </div>
+
+        {% endfor %}
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>
+            © 2026 <span>Tapaulicious</span>.
+            Made with ❤️ for homemade food lovers.
+        </p>
+    </footer>
+
+</body>
+</html>

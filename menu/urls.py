@@ -1,5 +1,7 @@
 from django.urls import path
 from . import views
+from django.conf import settings
+from django.conf.urls.static import static
 
 urlpatterns = [
     path('', views.home, name='home'),
@@ -13,6 +15,9 @@ urlpatterns = [
     path('cart/remove/<int:food_id>/', views.remove_from_cart, name='remove_from_cart'),
     path('checkout/', views.checkout, name='checkout'),
     path('buyer/meal_plan', views.meal_plan, name='meal_plan'),
+    path('my-orders/', views.my_orders, name='my_orders'),
+    path('my-orders/<int:order_id>/', views.order_details, name='order_details'),
+    path('buyer-profile/delete/', views.delete_buyer_account, name='delete_buyer_account'),
     
     #seller
     path('seller/', views.seller, name='seller'),
@@ -28,3 +33,6 @@ urlpatterns = [
     path('seller/meal-plans/add/', views.seller_add_meal_plan, name='seller_add_meal_plan'),
     path('seller/meal-plans/<int:pk>/edit/', views.seller_add_meal_plan, name='seller_edit_meal_plan'),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

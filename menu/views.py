@@ -187,6 +187,11 @@ def meal_plan(request):
     form = BuyerSignupForm()
     active_tab = 'login' if request.GET.get('login') == '1' else 'signup'
 
+    # Where to send the buyer after logging in (e.g. checkout)
+    next_url = request.GET.get('next')
+    if next_url not in ('checkout', None, ''):
+        next_url = None
+
     if request.method == 'POST':
 
         # BUYER SIGNUP
@@ -209,6 +214,8 @@ def meal_plan(request):
 
             if user is not None and BuyerProfile.objects.filter(user=user).exists():
                 login(request, user)
+                if next_url:
+                    return redirect(next_url)
                 return redirect('buyer_dashboard')
 
             return render(request, 'menu/meal_plan.html', {
@@ -242,6 +249,8 @@ def buyer(request):
             if form.is_valid():
                 form.save()
                 messages.success(request, 'Account created successfully! Please log in.')
+                if next_url:
+                    return redirect(f'/buyer/?login=1&next={next_url}')
                 return redirect('/buyer/?login=1')
 
             active_tab = 'signup'
@@ -285,9 +294,30 @@ def buyer_dashboard(request):
         quantity__gt=0
     ).order_by('-date_added')
 
+    # Cart summary for the quick banner
+    cart = request.session.get('cart', {})
+    cart_count = 0
+    cart_total = Decimal('0.00')
+    for food_id, qty in cart.items():
+        food = Food.objects.filter(id=food_id).first()
+        if food is None:
+            continue
+        qty = min(int(qty), food.quantity)
+        cart_count += qty
+        cart_total += food.price * qty
+
+    # Orders still in progress
+    active_orders = Order.objects.filter(
+        buyer=buyer_profile,
+        status__in=['Pending', 'Processing']
+    ).order_by('-created_at')[:3]
+
     return render(request, 'menu/buyer_dashboard.html', {
         'buyer_profile': buyer_profile,
-        'foods': foods
+        'foods': foods,
+        'cart_count': cart_count,
+        'cart_total': cart_total,
+        'active_orders': active_orders
     })
 
 
@@ -447,7 +477,7 @@ def checkout(request):
     ).first()
 
     if buyer_profile is None:
-        return redirect('buyer')
+        return redirect('/buyer/?login=1&next=checkout')
 
     cart = request.session.get('cart', {})
     cart_notes = request.session.get('cart_notes', {})

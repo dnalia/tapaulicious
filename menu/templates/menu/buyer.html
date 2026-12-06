@@ -588,6 +588,7 @@
             <a href="#categories">Categories</a>
             <a href="#popular">Explore Food</a>
             <a href="#subscriptions">Subscriptions</a>
+            <button type="button" onclick="openLogin()" class="login-btn">Log In / Sign Up</button>
             <button type="button" onclick="openSignup()" class="login-btn">🛒 My Cart</button>
         </div>
     </nav>
@@ -751,7 +752,7 @@
                     <p>Join Tapaulicious and discover homemade goodness!</p>
                 </div>
 
-                <form method="POST" action="{% url 'buyer' %}">
+                <form method="POST" action="{% url 'buyer' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}">
                     {% csrf_token %}
                     <input type="hidden" name="form_type" value="signup">
 
@@ -863,7 +864,7 @@
                     </div>
                 {% endif %}
 
-                <form method="POST" action="{% url 'buyer' %}">
+                <form method="POST" action="{% url 'buyer' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}">
                     {% csrf_token %}
                     <input type="hidden" name="form_type" value="login">
 
@@ -907,6 +908,11 @@
         function openSignup() {
             document.getElementById('signupModal').style.display = 'flex';
             showSignup();
+        }
+
+        function openLogin() {
+            document.getElementById('signupModal').style.display = 'flex';
+            showLogin();
         }
 
         function closeSignup() {

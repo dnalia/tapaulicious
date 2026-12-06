@@ -365,6 +365,88 @@
             margin-top: 12px;
         }
 
+        /* ACTIVE CART BANNER */
+        .cart-banner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            border: 2px dashed var(--peach);
+            border-radius: 16px;
+            padding: 16px 22px;
+            margin-bottom: 30px;
+        }
+
+        .cart-banner-info {
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .cart-banner-info span {
+            color: var(--rose);
+        }
+
+        .cart-banner .checkout-link {
+            background: var(--rose);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 900;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .cart-banner .checkout-link:hover {
+            background: #C85E5E;
+        }
+
+        /* ACTIVE ORDERS ROW */
+        .active-orders-row {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+
+        .active-order-chip {
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            padding: 14px 18px;
+            min-width: 230px;
+            text-decoration: none;
+            color: var(--dark);
+        }
+
+        .active-order-chip:hover {
+            transform: translateY(-3px);
+        }
+
+        .active-order-chip .order-id {
+            font-weight: 900;
+            font-size: 14px;
+        }
+
+        .active-order-chip .order-status {
+            display: inline-block;
+            background: #FFF6A9;
+            color: var(--dark);
+            border-radius: 20px;
+            padding: 3px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            margin-top: 8px;
+        }
+
+        .active-order-chip .order-date {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
         .empty-food {
             grid-column: 1 / -1;
             text-align: center;
@@ -560,6 +642,38 @@
             <p>Discover delicious homemade food made with love.</p>
         </section>
 
+        <!-- ACTIVE CART BANNER -->
+        {% if cart_count > 0 %}
+            <div class="cart-banner">
+                <div class="cart-banner-info">
+                    🛒 You have <span>{{ cart_count }} item{{ cart_count|pluralize }}</span>
+                    in your cart &nbsp;·&nbsp; RM {{ cart_total }}
+                </div>
+                <a href="{% url 'view_cart' %}" class="checkout-link">
+                    Go to Cart →
+                </a>
+            </div>
+        {% endif %}
+
+        <!-- ACTIVE ORDERS -->
+        {% if active_orders %}
+            <div class="section-heading">
+                <h2>Your Active Orders 📦</h2>
+            </div>
+
+            <div class="active-orders-row">
+                {% for order in active_orders %}
+                    <a href="{% url 'order_details' order.id %}" class="active-order-chip">
+                        <div class="order-id">Order #{{ order.id }}</div>
+                        <span class="order-status">{{ order.status }}</span>
+                        <div class="order-date">
+                            Placed {{ order.created_at|date:"d M Y, h:i A" }}
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+
         <!-- SEARCH -->
         <div class="search-box">
             <span class="search-icon">🔍</span>
@@ -666,6 +780,12 @@
                 {% endfor %}
 
             </div>
+
+            <div class="empty-food" id="noResults" style="display:none;">
+                <h3>No food found 🔍</h3>
+                <p>Try a different search keyword!</p>
+            </div>
+
         </section>
 
 
@@ -679,24 +799,42 @@
         </p>
     </footer>
 
-    <!-- SEARCH SCRIPT -->
+    <!-- LIVE SEARCH SCRIPT -->
     <script>
         const searchInput = document.getElementById('foodSearch');
         const foodCards = document.querySelectorAll('.food-card');
+        const noResults = document.getElementById('noResults');
 
         searchInput.addEventListener('input', function () {
-            const searchValue = this.value.toLowerCase();
+            const searchValue = this.value.toLowerCase().trim();
+            let visibleCount = 0;
 
             foodCards.forEach(function (card) {
                 const foodName = card.querySelector('h3').textContent.toLowerCase();
                 const sellerName = card.querySelector('.seller-name').textContent.toLowerCase();
+                const description = card.querySelector('.food-description')
+                    ? card.querySelector('.food-description').textContent.toLowerCase()
+                    : '';
 
-                if (foodName.includes(searchValue) || sellerName.includes(searchValue)) {
+                if (foodName.includes(searchValue)
+                    || sellerName.includes(searchValue)
+                    || description.includes(searchValue)) {
                     card.style.display = '';
+                    visibleCount++;
                 } else {
                     card.style.display = 'none';
                 }
             });
+
+            // Show "no results" message when searching found nothing
+            noResults.style.display = (searchValue && visibleCount === 0) ? '' : 'none';
+
+            // Scroll to food list when user starts typing
+            if (searchValue.length === 1) {
+                document.getElementById('popular').scrollIntoView({
+                    behavior: 'smooth'
+                });
+            }
         });
     </script>
 

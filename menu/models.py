@@ -168,7 +168,6 @@ class MealPlan(models.Model):
     DURATION_CHOICES = [
         ('Weekly', 'Weekly'),
         ('Monthly', 'Monthly'),
-        ('Custom', 'Custom'),
     ]
 
     seller = models.ForeignKey(
@@ -242,6 +241,7 @@ class SellerNotification(models.Model):
 class MealPlanSubscription(models.Model):
 
     STATUS_CHOICES = [
+        ('Pending Payment', 'Pending Payment'),
         ('Active', 'Active'),
         ('Cancelled', 'Cancelled'),
     ]
@@ -261,7 +261,7 @@ class MealPlanSubscription(models.Model):
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
-        default='Active'
+        default='Pending Payment'
     )
 
     subscribed_at = models.DateTimeField(auto_now_add=True)
@@ -271,3 +271,53 @@ class MealPlanSubscription(models.Model):
 
     def __str__(self):
         return f"{self.buyer.user.username} - {self.meal_plan.plan_name}"
+
+class MealPlanPayment(models.Model):
+
+    PAYMENT_STATUS_CHOICES = [
+        ('Pending', 'Pending'),
+        ('Successful', 'Successful'),
+        ('Failed', 'Failed'),
+    ]
+
+    PAYMENT_METHOD_CHOICES = [
+        ('Demo', 'Demo Payment'),
+    ]
+
+    subscription = models.ForeignKey(
+        MealPlanSubscription,
+        on_delete=models.CASCADE,
+        related_name='payments'
+    )
+
+    amount = models.DecimalField(
+        max_digits=8,
+        decimal_places=2
+    )
+
+    payment_status = models.CharField(
+        max_length=20,
+        choices=PAYMENT_STATUS_CHOICES,
+        default='Pending'
+    )
+
+    payment_method = models.CharField(
+        max_length=20,
+        choices=PAYMENT_METHOD_CHOICES,
+        default='Demo'
+    )
+
+    transaction_reference = models.CharField(
+        max_length=100,
+        unique=True
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    paid_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    def __str__(self):
+        return f"Payment {self.transaction_reference} - {self.payment_status}"

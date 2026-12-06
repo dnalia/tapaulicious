@@ -281,7 +281,7 @@
 
         .steps-container {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             gap: 25px;
             margin-top: 40px;
         }
@@ -349,6 +349,12 @@
         }
 
         /* MOBILE */
+        @media (max-width: 1000px) {
+            .steps-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
         @media (max-width: 768px) {
             nav {
                 flex-direction: column;
@@ -390,11 +396,23 @@
         <div class="logo">Tapau<span>licious.</span></div>
 
         <div class="nav-links">
-            <a href="#home">Home</a>
-            <a href="#about">About Us</a>
-            <a href="#choose">Get Started</a>
-            <a href="#how">How It Works</a>
-            <a href="#choose" class="login-btn">Join Us</a>
+            {% if role == 'buyer' %}
+                <a href="{% url 'buyer_dashboard' %}">Explore Food</a>
+                <a href="{% url 'buyer_meal_plans' %}">Meal Plans</a>
+                <a href="{% url 'my_orders' %}">My Orders</a>
+                <a href="{% url 'buyer_profile' %}" class="login-btn">My Profile</a>
+            {% elif role == 'seller' %}
+                <a href="{% url 'seller_dashboard' %}">Dashboard</a>
+                <a href="{% url 'seller_foods' %}">My Listings</a>
+                <a href="{% url 'seller_orders' %}">Orders</a>
+                <a href="{% url 'seller_dashboard' %}" class="login-btn">My Shop</a>
+            {% else %}
+                <a href="#home">Home</a>
+                <a href="#about">About Us</a>
+                <a href="#choose">Get Started</a>
+                <a href="#how">How It Works</a>
+                <a href="#choose" class="login-btn">Join Us</a>
+            {% endif %}
         </div>
     </nav>
 
@@ -402,7 +420,15 @@
     <header class="hero" id="home">
 
         <div class="hero-content">
-            <span class="hero-tag">Homemade with Love 💗</span>
+            <span class="hero-tag">
+                {% if role == 'buyer' %}
+                    Welcome back 💗
+                {% elif role == 'seller' %}
+                    Welcome back, chef 💗
+                {% else %}
+                    Homemade with Love 💗
+                {% endif %}
+            </span>
 
             <h1>Good Food,<br><span>Good Mood!</span></h1>
 
@@ -412,7 +438,13 @@
                 Your next favourite meal is just around the corner!
             </p>
 
-            <a href="#choose" class="hero-btn">Get Started →</a>
+            {% if role == 'buyer' %}
+                <a href="{% url 'buyer_dashboard' %}" class="hero-btn">Continue Shopping →</a>
+            {% elif role == 'seller' %}
+                <a href="{% url 'seller_dashboard' %}" class="hero-btn">Go to Dashboard →</a>
+            {% else %}
+                <a href="#choose" class="hero-btn">Get Started →</a>
+            {% endif %}
         </div>
 
         <img
@@ -422,19 +454,104 @@
 
     </header>
 
-    <!-- CHOOSE YOUR ROLE -->
+    <!-- CHOOSE YOUR ROLE (guests) / MEAL PLAN PROMO (buyers) / GROW (sellers) -->
     <section class="choose-section" id="choose">
 
-        <span class="section-tag">Join Our Community</span>
+        {% if role == 'buyer' %}
 
-        <h2 class="section-title">What Would You Like To Do?</h2>
+            <span class="section-tag">Subscriber Perks</span>
 
-        <p class="section-description">
-            Whether you're here to enjoy or share delicious food,
-            there's a place for you!
-        </p>
+            <h2 class="section-title">Save More with Meal Plans 🥗</h2>
 
-        <div class="role-container">
+            <p class="section-description">
+                Subscribe to weekly or monthly meal packages from your
+                favourite home cooks — one payment, meals sorted all week!
+            </p>
+
+            <div class="role-container">
+
+                <div class="role-card buyer-card">
+                    <div>
+                        <div class="role-icon">🍚</div>
+                        <h3>Weekly Plans</h3>
+                        <p>5–7 days of home-cooked meals planned for you. No more deciding what to eat!</p>
+                        <ul>
+                            <li>✓ Fixed weekly menu</li>
+                            <li>✓ One simple payment</li>
+                            <li>✓ Support local cooks</li>
+                        </ul>
+                    </div>
+                    <a href="{% url 'buyer_meal_plans' %}" class="role-btn">Browse Meal Plans →</a>
+                </div>
+
+                <div class="role-card seller-card">
+                    <div>
+                        <div class="role-icon">🎁</div>
+                        <h3>Monthly Plans</h3>
+                        <p>The best value for regulars — a whole month of your favourite homemade dishes.</p>
+                        <ul>
+                            <li>✓ Best price per meal</li>
+                            <li>✓ Flexible custom durations</li>
+                            <li>✓ Cancel anytime</li>
+                        </ul>
+                    </div>
+                    <a href="{% url 'view_cart' %}" class="role-btn">Order Food Now →</a>
+                </div>
+
+            </div>
+
+        {% elif role == 'seller' %}
+
+            <span class="section-tag">Grow Your Business</span>
+
+            <h2 class="section-title">Your Shop, Your Tools 🧑‍🍳</h2>
+
+            <p class="section-description">
+                Everything you need to sell more, in one place.
+            </p>
+
+            <div class="role-container">
+
+                <div class="role-card buyer-card">
+                    <div>
+                        <div class="role-icon">🥗</div>
+                        <h3>Create Meal Plans</h3>
+                        <p>Offer weekly or monthly packages and earn recurring income from loyal customers.</p>
+                        <ul>
+                            <li>✓ Set your own price</li>
+                            <li>✓ Flexible durations</li>
+                        </ul>
+                    </div>
+                    <a href="{% url 'seller_meal_plans' %}" class="role-btn">Manage Meal Plans →</a>
+                </div>
+
+                <div class="role-card seller-card">
+                    <div>
+                        <div class="role-icon">👥</div>
+                        <h3>Track Subscribers</h3>
+                        <p>See who subscribed to your plans and who is completing payment, in real time.</p>
+                        <ul>
+                            <li>✓ Live subscriber list</li>
+                            <li>✓ Payment status at a glance</li>
+                        </ul>
+                    </div>
+                    <a href="{% url 'seller_meal_plan_subscribers' %}" class="role-btn">View Subscribers →</a>
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <span class="section-tag">Join Our Community</span>
+
+            <h2 class="section-title">What Would You Like To Do?</h2>
+
+            <p class="section-description">
+                Whether you're here to enjoy or share delicious food,
+                there's a place for you!
+            </p>
+
+            <div class="role-container">
 
             <!-- BUYER -->
             <div class="role-card buyer-card">
@@ -457,7 +574,11 @@
                     </ul>
                 </div>
 
-                <a href="{% url 'buyer' %}" class="role-btn">Explore Food →</a>
+                {% if role == 'buyer' %}
+                    <a href="{% url 'buyer_dashboard' %}" class="role-btn">Explore Food →</a>
+                {% else %}
+                    <a href="{% url 'buyer' %}" class="role-btn">Explore Food →</a>
+                {% endif %}
 
             </div>
 
@@ -482,10 +603,131 @@
                     </ul>
                 </div>
 
-                <a href="{% url 'seller_login' %}" class="role-btn">Start Selling</a>
+                {% if role == 'seller' %}
+                    <a href="{% url 'seller_dashboard' %}" class="role-btn">Go to My Shop →</a>
+                {% else %}
+                    <a href="{% url 'seller_login' %}" class="role-btn">Start Selling</a>
+                {% endif %}
             </div>
 
+            {% endif %}
+
         </div>
+
+    </section>
+
+    <!-- HOW IT WORKS / HOW ORDERING WORKS -->
+    <section class="steps-section" id="how">
+
+        {% if role == 'buyer' %}
+
+            <span class="section-tag">Simple & Convenient</span>
+
+            <h2 class="section-title">How Ordering Works 🛒</h2>
+
+            <p class="section-description">
+                From craving to eating, in four simple steps!
+            </p>
+
+            <div class="steps-container">
+
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3>Browse & Add to Cart</h3>
+                    <p>Explore homemade food by category and add your favourites to the cart.</p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>Checkout with COD</h3>
+                    <p>Confirm your delivery address and pay cash when your food arrives.</p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>Track Your Order</h3>
+                    <p>Follow your order from Pending to Accepted, Processing and Completed.</p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <h3>Or Subscribe & Save</h3>
+                    <p>Subscribe to a meal plan for a whole week of meals with one payment.</p>
+                </div>
+
+            </div>
+
+        {% elif role == 'seller' %}
+
+            <span class="section-tag">Simple & Convenient</span>
+
+            <h2 class="section-title">How Selling Works 👩‍🍳</h2>
+
+            <p class="section-description">
+                From kitchen to customer, in four simple steps!
+            </p>
+
+            <div class="steps-container">
+
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3>List Your Food</h3>
+                    <p>Add your dishes with photos, prices and stock quantities.</p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>Accept Orders</h3>
+                    <p>Review incoming orders and accept or reject them as they arrive.</p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>Prepare & Complete</h3>
+                    <p>Update the order status as you cook and mark it completed when done.</p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <h3>Earn Recurring Income</h3>
+                    <p>Create meal plans and track subscribers who pay for weekly meals.</p>
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <span class="section-tag">Simple & Convenient</span>
+
+            <h2 class="section-title">How It Works</h2>
+
+            <p class="section-description">
+                Getting started with Tapaulicious is easy!
+            </p>
+
+            <div class="steps-container">
+
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3>Choose Your Role</h3>
+                    <p>Join as a food buyer or a home cook seller.</p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>Explore & Connect</h3>
+                    <p>Discover homemade meals or share your own dishes.</p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>Enjoy the Experience</h3>
+                    <p>Order, subscribe or manage your food business.</p>
+                </div>
+
+            </div>
+
+            {% endif %}
 
     </section>
 
@@ -506,42 +748,8 @@
 
     </section>
 
-    <!-- HOW IT WORKS -->
-    <section class="steps-section" id="how">
-
-        <span class="section-tag">Simple & Convenient</span>
-
-        <h2 class="section-title">How It Works</h2>
-
-        <p class="section-description">
-            Getting started with Tapaulicious is easy!
-        </p>
-
-        <div class="steps-container">
-
-            <div class="step-card">
-                <div class="step-number">1</div>
-                <h3>Choose Your Role</h3>
-                <p>Join as a food buyer or a home cook seller.</p>
-            </div>
-
-            <div class="step-card">
-                <div class="step-number">2</div>
-                <h3>Explore & Connect</h3>
-                <p>Discover homemade meals or share your own dishes.</p>
-            </div>
-
-            <div class="step-card">
-                <div class="step-number">3</div>
-                <h3>Enjoy the Experience</h3>
-                <p>Order, subscribe or manage your food business.</p>
-            </div>
-
-        </div>
-
-    </section>
-
     <!-- CTA -->
+    {% if not role %}
     <section class="cta">
 
         <h2>Good Food Brings Us Together!</h2>
@@ -553,6 +761,7 @@
         <a href="#choose" class="hero-btn">Join Tapaulicious →</a>
 
     </section>
+    {% endif %}
 
     <!-- FOOTER -->
     <footer>

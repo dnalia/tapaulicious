@@ -40,6 +40,7 @@ urlpatterns = [
     path('meal-plans/', views.buyer_meal_plans, name='buyer_meal_plans'),
     path('meal-plans/<int:plan_id>/subscribe/', views.subscribe_meal_plan, name='subscribe_meal_plan'),
     path('meal-plans/<int:plan_id>/unsubscribe/', views.unsubscribe_meal_plan, name='unsubscribe_meal_plan'),
+    path('meal-plans/payment/<int:payment_id>/', views.meal_plan_payment, name='meal_plan_payment'),
 ]
 
 if settings.DEBUG:

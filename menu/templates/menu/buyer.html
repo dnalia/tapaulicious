@@ -1,4 +1,3 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -169,7 +168,7 @@
 
         .category-grid {
             display: grid;
-            grid-template-columns: repeat(5, 1fr);
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
             gap: 18px;
         }
 
@@ -187,6 +186,12 @@
         .category-card:hover {
             transform: translateY(-5px);
             box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        .category-card.active {
+            background: #DE7272;
+            color: white;
+            box-shadow: 0 8px 20px rgba(222,114,114,0.3);
         }
 
         .category-icon {
@@ -506,11 +511,7 @@
 
         /* RESPONSIVE */
         @media (max-width: 900px) {
-            .category-grid {
-                grid-template-columns: repeat(3, 1fr);
-            }
-
-            .food-grid {
+                        .food-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
 
@@ -544,11 +545,7 @@
                 font-size: 25px;
             }
 
-            .category-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .food-grid {
+                        .food-grid {
                 grid-template-columns: 1fr;
             }
 
@@ -618,30 +615,27 @@
 
             <div class="category-grid">
 
-                <a href="#popular" class="category-card">
-                    <div class="category-icon">🍚</div>
-                    <h3>Rice & Meals</h3>
+                <a href="{% url 'buyer' %}"
+                   class="category-card {% if not category_filter %}active{% endif %}">
+                    <div class="category-icon">🍽️</div>
+                    <h3>All Food</h3>
                 </a>
 
-                <a href="#popular" class="category-card">
-                    <div class="category-icon">🍜</div>
-                    <h3>Noodles</h3>
-                </a>
-
-                <a href="#popular" class="category-card">
-                    <div class="category-icon">🍗</div>
-                    <h3>Chicken</h3>
-                </a>
-
-                <a href="#popular" class="category-card">
-                    <div class="category-icon">🥗</div>
-                    <h3>Healthy Food</h3>
-                </a>
-
-                <a href="#popular" class="category-card">
-                    <div class="category-icon">🍰</div>
-                    <h3>Desserts</h3>
-                </a>
+                {% for value, label in categories %}
+                    <a href="{% url 'buyer' %}?category={{ value|urlencode }}"
+                       class="category-card {% if category_filter == value %}active{% endif %}">
+                        <div class="category-icon">
+                            {% if value == 'Main Dishes' %}🍚
+                            {% elif value == 'Snacks' %}🍿
+                            {% elif value == 'Desserts' %}🍰
+                            {% elif value == 'Drinks' %}🥤
+                            {% elif value == 'Baked Goods' %}🧁
+                            {% else %}🍱
+                            {% endif %}
+                        </div>
+                        <h3>{{ label }}</h3>
+                    </a>
+                {% endfor %}
 
             </div>
         </section>
@@ -650,56 +644,52 @@
         <section class="popular-section" id="popular">
 
             <div class="section-heading">
-                <h2>Popular Homemade Meals</h2>
+                <h2>
+                    {% if category_filter %}
+                        {{ category_filter }}
+                        <a href="{% url 'buyer' %}"
+                           style="font-size:12px;font-weight:800;color:#DE7272;text-decoration:none;">
+                            ✕ Clear Filter
+                        </a>
+                    {% else %}
+                        Popular Homemade Meals
+                    {% endif %}
+                </h2>
                 <a href="#popular">View all →</a>
             </div>
 
             <div class="food-grid" id="foodGrid">
 
+                {% for food in foods %}
                 <div class="food-card">
-                    <img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?w=700" alt="Rice meal">
+                    {% if food.image %}
+                        <img src="{{ food.image.url }}" alt="{{ food.food_name }}">
+                    {% else %}
+                        <div style="height:210px;display:flex;align-items:center;justify-content:center;background:#f6e8d8;font-size:55px;">🍱</div>
+                    {% endif %}
 
-                    <div class="food-info">
-                        <h3>Homemade Chicken Rice</h3>
-                        <p class="seller-name">👩‍🍳 Mama's Kitchen</p>
+                    <div class="food-info"
+                         data-name="{{ food.food_name|lower }}"
+                         data-category="{{ food.category|lower }}"
+                         data-seller="{{ food.seller.shop_name|lower }}"
+                         data-description="{{ food.description|lower }}"
+                         data-price="{{ food.price|floatformat:2 }}">
+                        <h3>{{ food.food_name }}</h3>
+                        <p class="seller-name">👩‍🍳 {{ food.seller.shop_name }}</p>
+                        {% if food.description %}
+                            <p style="font-size:13px;color:#777;">{{ food.description|truncatechars:70 }}</p>
+                        {% endif %}
 
                         <div class="food-bottom">
-                            <span class="price">RM 8.00</span>
+                            <span class="price">RM {{ food.price }}</span>
                             <button class="add-btn" type="button"
                                     onclick="openSignup()">+ Add</button>
                         </div>
                     </div>
                 </div>
-
-                <div class="food-card">
-                    <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=700" alt="Noodles">
-
-                    <div class="food-info">
-                        <h3>Homemade Fried Noodles</h3>
-                        <p class="seller-name">👩‍🍳 Dapur Kak Ana</p>
-
-                        <div class="food-bottom">
-                            <span class="price">RM 7.00</span>
-                            <button class="add-btn" type="button"
-                                    onclick="openSignup()">+ Add</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="food-card">
-                    <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=700" alt="Healthy meal">
-
-                    <div class="food-info">
-                        <h3>Healthy Lunch Bowl</h3>
-                        <p class="seller-name">👩‍🍳 Homemade by Sarah</p>
-
-                        <div class="food-bottom">
-                            <span class="price">RM 10.00</span>
-                            <button class="add-btn" type="button"
-                                    onclick="openSignup()">+ Add</button>
-                        </div>
-                    </div>
-                </div>
+                {% empty %}
+                <p>No meals have been listed by sellers yet.</p>
+                {% endfor %}
 
             </div>
         </section>
@@ -943,13 +933,20 @@
         const foodCards = document.querySelectorAll('.food-card');
 
         searchInput.addEventListener('input', function () {
-            const searchValue = this.value.toLowerCase();
+            const searchValue = this.value.toLowerCase().trim();
 
             foodCards.forEach(function (card) {
-                const foodName = card.querySelector('h3').textContent.toLowerCase();
-                const sellerName = card.querySelector('.seller-name').textContent.toLowerCase();
+                // Searchable fields: food name, category, seller, description, price
+                const info = card.querySelector('.food-info');
+                const haystack = [
+                    info.dataset.name || '',
+                    info.dataset.category || '',
+                    info.dataset.seller || '',
+                    info.dataset.description || '',
+                    info.dataset.price || ''
+                ].join(' ');
 
-                if (foodName.includes(searchValue) || sellerName.includes(searchValue)) {
+                if (haystack.includes(searchValue)) {
                     card.style.display = '';
                 } else {
                     card.style.display = 'none';

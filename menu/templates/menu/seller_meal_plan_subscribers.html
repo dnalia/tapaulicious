@@ -328,6 +328,10 @@
             <p>ACTIVE SUBSCRIPTIONS</p>
         </div>
         <div class="stat-card">
+            <h2>{{ pending_payments }}</h2>
+            <p>AWAITING PAYMENT</p>
+        </div>
+        <div class="stat-card">
             <h2>{{ meal_plans.count }}</h2>
             <p>MEAL PLANS OFFERED</p>
         </div>
@@ -385,6 +389,10 @@
 
                                 {% if sub.status == 'Active' %}
                                     <span class="subscriber-status active">ACTIVE</span>
+                                {% elif sub.status == 'Pending Payment' %}
+                                    <span class="subscriber-status" style="background:#FFF6D9;color:#A27B20;">
+                                        AWAITING PAYMENT
+                                    </span>
                                 {% else %}
                                     <span class="subscriber-status cancelled">CANCELLED</span>
                                 {% endif %}

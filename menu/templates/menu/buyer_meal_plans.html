@@ -1,5 +1,6 @@
 
 {% load static %}
+{% load lookup %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -228,6 +229,30 @@
             background: #c85e5e;
         }
 
+        .subscribed-tag.pending-tag {
+            background: #FFF6D9;
+            color: #A27B20;
+        }
+
+        .pay-now-btn {
+            display: block;
+            width: 100%;
+            text-align: center;
+            background: #FFF6D9;
+            color: #A27B20;
+            border: 2px solid #FFCA88;
+            padding: 11px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 900;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .pay-now-btn:hover {
+            background: #FFCA88;
+        }
+
         .subscribed-btn {
             width: 100%;
             background: #E5F7EF;
@@ -333,9 +358,17 @@
                         <div class="plan-top">
                             <div class="plan-icon">🥗</div>
 
-                            {% if plan.id in my_subscriptions %}
-                                <span class="subscribed-tag">✓ SUBSCRIBED</span>
-                            {% endif %}
+                        {% if plan.id in my_subscriptions %}
+                            {% with sub=my_subscriptions|get_item:plan.id %}
+
+                                {% if sub.status == 'Active' %}
+                                    <span class="subscribed-tag">✓ SUBSCRIBED</span>
+                                {% else %}
+                                    <span class="subscribed-tag pending-tag">⏳ PAYMENT PENDING</span>
+                                {% endif %}
+
+                            {% endwith %}
+                        {% endif %}
                         </div>
 
                         <p class="plan-shop">👩‍🍳 {{ plan.seller.shop_name }}</p>
@@ -363,13 +396,24 @@
                         <p class="plan-price">RM {{ plan.price|floatformat:2 }}</p>
 
                         {% if plan.id in my_subscriptions %}
-                            <form method="POST" action="{% url 'unsubscribe_meal_plan' plan.id %}"
-                                  onsubmit="return confirm('Cancel your subscription to this meal plan?');">
-                                {% csrf_token %}
-                                <button type="submit" class="subscribed-btn">
-                                    ✓ Subscribed — Click to Cancel
-                                </button>
-                            </form>
+                            {% with sub=my_subscriptions|get_item:plan.id %}
+
+                                {% if sub.status == 'Active' %}
+                                    <form method="POST" action="{% url 'unsubscribe_meal_plan' plan.id %}"
+                                          onsubmit="return confirm('Cancel your subscription to this meal plan?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="subscribed-btn">
+                                            ✓ Subscribed — Click to Cancel
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <a href="{% url 'meal_plan_payment' sub.payments.last.id %}"
+                                       class="pay-now-btn">
+                                        ⏳ Complete Payment (RM {{ plan.price|floatformat:2 }})
+                                    </a>
+                                {% endif %}
+
+                            {% endwith %}
                         {% else %}
                             <form method="POST" action="{% url 'subscribe_meal_plan' plan.id %}">
                                 {% csrf_token %}

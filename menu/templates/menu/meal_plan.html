@@ -1,4 +1,3 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -635,7 +634,7 @@
             <h2 class="section-title">Find Your Perfect Meal Plan</h2>
 
             <p class="section-description">
-                Explore weekly, monthly and customised meal plans
+                Explore weekly and monthly meal plans
                 from our home cook community.
             </p>
         </section>
@@ -653,10 +652,6 @@
             <button class="filter-btn" onclick="filterPlans('monthly', this)">
                 Monthly
             </button>
-
-            <button class="filter-btn" onclick="filterPlans('custom', this)">
-                Custom
-            </button>
         </div>
 
         <!-- MEAL PLANS -->
@@ -664,181 +659,52 @@
 
             <div class="plans-grid">
 
-                <!-- PLAN 1 -->
-                <div class="plan-card" data-duration="weekly">
+                {% for plan in meal_plans %}
+                <div class="plan-card" data-duration="{{ plan.duration|lower }}">
 
-                    <img class="plan-image"
-                         src="https://images.unsplash.com/photo-1547592180-85f173990554?w=800"
-                         alt="Healthy homemade lunch">
+                    <div class="plan-image" style="height:210px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#fde2c4,#dff4ec);font-size:70px;">
+                        🥗
+                    </div>
 
                     <div class="plan-info">
 
-                        <span class="plan-badge">WEEKLY PLAN</span>
+                        <span class="plan-badge">
+                            {{ plan.duration|upper }} PLAN
+                        </span>
 
-                        <h3>Healthy Lunch Package</h3>
+                        <h3>{{ plan.plan_name }}</h3>
 
-                        <p class="seller-name">👩‍🍳 Mama's Kitchen</p>
+                        <p class="seller-name">👩‍🍳 {{ plan.seller.shop_name }}</p>
 
                         <p class="plan-description">
-                            Enjoy balanced and delicious homemade lunches
-                            throughout your week.
+                            {{ plan.description|truncatechars:160 }}
                         </p>
 
                         <div class="plan-details">
                             <h4>What's Included?</h4>
-                            <ul>
-                                <li>5 homemade lunch meals</li>
-                                <li>Monday to Friday</li>
-                                <li>Daily changing menu</li>
-                                <li>Freshly prepared meals</li>
-                            </ul>
+                            <p style="white-space:pre-line;color:#777;font-size:13px;">{{ plan.menu_details|truncatechars:180 }}</p>
                         </div>
 
                         <div class="plan-bottom">
                             <div class="price">
-                                RM 45
-                                <small>Per week</small>
+                                RM {{ plan.price }}
+                                <small>
+                                    Per {{ plan.duration|lower }}
+                                </small>
                             </div>
 
-                            <a href="#" class="subscribe-btn">
+                            <a href="#" class="subscribe-btn" onclick="openSignup(); return false;">
                                 Subscribe Now
                             </a>
                         </div>
 
                     </div>
                 </div>
-
-                <!-- PLAN 2 -->
-                <div class="plan-card" data-duration="monthly">
-
-                    <img class="plan-image"
-                         src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800"
-                         alt="Fresh homemade food">
-
-                    <div class="plan-info">
-
-                        <span class="plan-badge">MONTHLY PLAN</span>
-
-                        <h3>Student Meal Package</h3>
-
-                        <p class="seller-name">👩‍🍳 Dapur Kak Ana</p>
-
-                        <p class="plan-description">
-                            Affordable everyday meals specially prepared
-                            for busy students.
-                        </p>
-
-                        <div class="plan-details">
-                            <h4>What's Included?</h4>
-                            <ul>
-                                <li>20 homemade lunch meals</li>
-                                <li>Monday to Friday</li>
-                                <li>Different menu every day</li>
-                                <li>Monthly meal subscription</li>
-                            </ul>
-                        </div>
-
-                        <div class="plan-bottom">
-                            <div class="price">
-                                RM 160
-                                <small>Per month</small>
-                            </div>
-
-                            <a href="#" class="subscribe-btn">
-                                Subscribe Now
-                            </a>
-                        </div>
-
-                    </div>
-                </div>
-
-                <!-- PLAN 3 -->
-                <div class="plan-card" data-duration="weekly">
-
-                    <img class="plan-image"
-                         src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800"
-                         alt="Homemade healthy meal">
-
-                    <div class="plan-info">
-
-                        <span class="plan-badge">WEEKLY PLAN</span>
-
-                        <h3>Home Cook Special</h3>
-
-                        <p class="seller-name">👩‍🍳 Dapur Ummi</p>
-
-                        <p class="plan-description">
-                            Enjoy traditional homemade dishes prepared
-                            with care and fresh ingredients.
-                        </p>
-
-                        <div class="plan-details">
-                            <h4>What's Included?</h4>
-                            <ul>
-                                <li>5 traditional meals</li>
-                                <li>Monday to Friday</li>
-                                <li>Seller's selected menu</li>
-                                <li>Freshly cooked daily</li>
-                            </ul>
-                        </div>
-
-                        <div class="plan-bottom">
-                            <div class="price">
-                                RM 50
-                                <small>Per week</small>
-                            </div>
-
-                            <a href="#" class="subscribe-btn">
-                                Subscribe Now
-                            </a>
-                        </div>
-
-                    </div>
-                </div>
-
-                <!-- PLAN 4 -->
-                <div class="plan-card" data-duration="custom">
-
-                    <img class="plan-image"
-                         src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=800"
-                         alt="Fresh homemade meal ingredients">
-
-                    <div class="plan-info">
-
-                        <span class="plan-badge">CUSTOM PLAN</span>
-
-                        <h3>Flexible Meal Package</h3>
-
-                        <p class="seller-name">👩‍🍳 Homey Bites</p>
-
-                        <p class="plan-description">
-                            Looking for something different? Choose a
-                            customised duration that suits your needs.
-                        </p>
-
-                        <div class="plan-details">
-                            <h4>What's Included?</h4>
-                            <ul>
-                                <li>Custom subscription duration</li>
-                                <li>Seller-selected menu</li>
-                                <li>Flexible meal arrangements</li>
-                                <li>Price set by the seller</li>
-                            </ul>
-                        </div>
-
-                        <div class="plan-bottom">
-                            <div class="price">
-                                RM 80
-                                <small>Custom package</small>
-                            </div>
-
-                            <a href="#" class="subscribe-btn">
-                                Subscribe Now
-                            </a>
-                        </div>
-
-                    </div>
-                </div>
+                {% empty %}
+                <p style="grid-column:1/-1;text-align:center;color:#777;">
+                    No active meal plans have been added by sellers yet.
+                </p>
+                {% endfor %}
 
             </div>
         </section>

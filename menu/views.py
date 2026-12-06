@@ -3,11 +3,23 @@ from django.contrib.auth import authenticate, login,logout
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from .forms import BuyerSignupForm, SellerSignupForm, FoodForm, SellerProfileForm,BuyerProfileForm
-from .models import SellerProfile, Food, BuyerProfile, Order, OrderItem, MealPlan, MealPlanSubscription, SellerNotification
+from .models import (
+    SellerProfile,
+    Food,
+    BuyerProfile,
+    Order,
+    OrderItem,
+    MealPlan,
+    MealPlanSubscription,
+    SellerNotification,
+    MealPlanPayment,
+)
 from decimal import Decimal, InvalidOperation
 from django.db import transaction
 from django.db.models import F
+from django.utils import timezone
 from functools import wraps
+import uuid
 
 def seller_required(view):
     @wraps(view)
@@ -187,7 +199,19 @@ def remove_from_cart(request, food_id):
 
 
 def home(request):
-    return render(request, 'menu/home.html')
+
+    context = {}
+
+    # Logged-in users get a personalised home page
+    if request.user.is_authenticated:
+
+        if BuyerProfile.objects.filter(user=request.user).exists():
+            context['role'] = 'buyer'
+
+        elif SellerProfile.objects.filter(user=request.user).exists():
+            context['role'] = 'seller'
+
+    return render(request, 'menu/home.html', context)
 
 
 # SELLER SHOP PAGE (visible to buyers)
@@ -213,9 +237,11 @@ def seller_shop(request, seller_id):
 
 def meal_plan(request):
 
-    if request.user.is_authenticated:
-        if BuyerProfile.objects.filter(user=request.user).exists():
-            return redirect('buyer_dashboard')
+    meal_plans = MealPlan.objects.select_related(
+        'seller'
+    ).filter(
+        is_active=True
+    ).order_by('-created_at')
 
     form = BuyerSignupForm()
     active_tab = 'login' if request.GET.get('login') == '1' else 'signup'
@@ -254,13 +280,15 @@ def meal_plan(request):
             return render(request, 'menu/meal_plan.html', {
                 'form': form,
                 'active_tab': 'login',
-                'login_error': 'Invalid buyer username or password.'
+                'login_error': 'Invalid buyer username or password.',
+                'meal_plans': meal_plans,
             })
 
     return render(request, 'menu/meal_plan.html', {
         'form': form,
         'active_tab': active_tab,
-        'signup_open': request.method == 'POST' and active_tab == 'signup'
+        'signup_open': request.method == 'POST' and active_tab == 'signup',
+        'meal_plans': meal_plans,
     })
 
 
@@ -273,6 +301,24 @@ def buyer(request):
     form = BuyerSignupForm()
     active_tab = 'login' if request.GET.get('login') == '1' else 'signup'
 
+    # Latest available seller food listings for the public buyer page
+    foods = Food.objects.select_related('seller').filter(
+        quantity__gt=0
+    ).order_by('-date_added')
+
+    # Optional category filter from the category cards, e.g. ?category=Desserts
+    category_filter = request.GET.get('category', '')
+
+    valid_categories = [choice[0] for choice in Food.CATEGORY_CHOICES]
+
+    if category_filter not in valid_categories:
+        category_filter = ''
+
+    if category_filter:
+        foods = foods.filter(category=category_filter)
+
+    foods = foods[:6]
+
     if request.method == 'POST':
 
         # BUYER SIGNUP
@@ -282,8 +328,6 @@ def buyer(request):
             if form.is_valid():
                 form.save()
                 messages.success(request, 'Account created successfully! Please log in.')
-                if next_url:
-                    return redirect(f'/buyer/?login=1&next={next_url}')
                 return redirect('/buyer/?login=1')
 
             active_tab = 'signup'
@@ -302,13 +346,19 @@ def buyer(request):
             return render(request, 'menu/buyer.html', {
                 'form': form,
                 'active_tab': 'login',
-                'login_error': 'Invalid buyer username or password.'
+                'login_error': 'Invalid buyer username or password.',
+                'foods': foods,
+                'category_filter': category_filter,
+                'categories': Food.CATEGORY_CHOICES,
             })
 
     return render(request, 'menu/buyer.html', {
         'form': form,
         'active_tab': active_tab,
-        'signup_open': request.method == 'POST' and active_tab == 'signup'
+        'signup_open': request.method == 'POST' and active_tab == 'signup',
+        'foods': foods,
+        'category_filter': category_filter,
+        'categories': Food.CATEGORY_CHOICES,
     })
 
 
@@ -326,6 +376,17 @@ def buyer_dashboard(request):
     foods = Food.objects.select_related('seller').filter(
         quantity__gt=0
     ).order_by('-date_added')
+
+    # Optional category filter from the category cards, e.g. ?category=Main Dishes
+    category_filter = request.GET.get('category', '')
+
+    valid_categories = [choice[0] for choice in Food.CATEGORY_CHOICES]
+
+    if category_filter not in valid_categories:
+        category_filter = ''
+
+    if category_filter:
+        foods = foods.filter(category=category_filter)
 
     # Cart summary for the quick banner
     cart = request.session.get('cart', {})
@@ -356,7 +417,9 @@ def buyer_dashboard(request):
         'foods': food_list,
         'cart_count': cart_count,
         'cart_total': cart_total,
-        'active_orders': active_orders
+        'active_orders': active_orders,
+        'category_filter': category_filter,
+        'categories': Food.CATEGORY_CHOICES,
     })
 
 
@@ -895,7 +958,6 @@ def seller_add_meal_plan(request, pk=None):
         plan_name = request.POST.get('plan_name', '').strip()
         description = request.POST.get('description', '').strip()
         duration = request.POST.get('duration', '')
-        custom_duration = request.POST.get('custom_duration', '').strip()
         menu_details = request.POST.get('menu_details', '').strip()
         price_input = request.POST.get('price', '').strip()
 
@@ -910,11 +972,8 @@ def seller_add_meal_plan(request, pk=None):
         ]):
             messages.error(request, 'Please complete all required fields.')
 
-        elif duration not in ['Weekly', 'Monthly', 'Custom']:
+        elif duration not in ['Weekly', 'Monthly']:
             messages.error(request, 'Please select a valid duration.')
-
-        elif duration == 'Custom' and not custom_duration:
-            messages.error(request, 'Please specify your custom duration.')
 
         else:
             try:
@@ -932,9 +991,6 @@ def seller_add_meal_plan(request, pk=None):
                 meal_plan.plan_name = plan_name
                 meal_plan.description = description
                 meal_plan.duration = duration
-                meal_plan.custom_duration = (
-                    custom_duration if duration == 'Custom' else ''
-                )
                 meal_plan.menu_details = menu_details
                 meal_plan.price = price
                 meal_plan.is_active = is_active
@@ -1002,13 +1058,12 @@ def buyer_meal_plans(request):
     ).order_by('-created_at')
 
     # Map of plan id -> subscription, so the template knows which
-    # plans this buyer is already subscribed to
+    # plans this buyer is subscribed to or has pending payment for
     my_subscriptions = {
         sub.meal_plan_id: sub
         for sub in MealPlanSubscription.objects.filter(
-            buyer=buyer_profile,
-            status='Active'
-        )
+            buyer=buyer_profile
+        ).exclude(status='Cancelled')
     }
 
     return render(request, 'menu/buyer_meal_plans.html', {
@@ -1024,7 +1079,9 @@ def subscribe_meal_plan(request, plan_id):
 
     if request.method == 'POST':
 
-        buyer_profile = BuyerProfile.objects.filter(user=request.user).first()
+        buyer_profile = BuyerProfile.objects.filter(
+            user=request.user
+        ).first()
 
         if buyer_profile is None:
             return redirect('buyer')
@@ -1037,14 +1094,21 @@ def subscribe_meal_plan(request, plan_id):
 
         subscription, created = MealPlanSubscription.objects.get_or_create(
             meal_plan=meal_plan,
-            buyer=buyer_profile,
-            defaults={'status': 'Active'}
+            buyer=buyer_profile
         )
 
-        if not created and subscription.status == 'Cancelled':
-            subscription.status = 'Active'
+        if not created:
+            if subscription.status == 'Active':
+                messages.info(
+                    request,
+                    f'You are already subscribed to "{meal_plan.plan_name}".'
+                )
+                return redirect('buyer_meal_plans')
+
+            subscription.status = 'Pending Payment'
             subscription.save(update_fields=['status'])
 
+        # Notify seller about new subscriber
         if created:
             SellerNotification.objects.create(
                 seller=meal_plan.seller,
@@ -1057,17 +1121,85 @@ def subscribe_meal_plan(request, plan_id):
                 link='/seller/meal-plans/subscribers/'
             )
 
-            messages.success(
-                request,
-                f'You have subscribed to "{meal_plan.plan_name}"!'
-            )
-        else:
-            messages.info(
-                request,
-                f'You are already subscribed to "{meal_plan.plan_name}".'
-            )
+        # Create payment record
+        payment = MealPlanPayment.objects.create(
+            subscription=subscription,
+            amount=meal_plan.price,
+            payment_status='Pending',
+            payment_method='Demo',
+            transaction_reference=f"TP-{uuid.uuid4().hex[:12].upper()}"
+        )
+
+        return redirect('meal_plan_payment', payment.id)
 
     return redirect('buyer_meal_plans')
+
+
+# DEMO PAYMENT PAGE FOR A MEAL PLAN SUBSCRIPTION (BUYER)
+@login_required(login_url='buyer')
+def meal_plan_payment(request, payment_id):
+
+    buyer_profile = BuyerProfile.objects.filter(
+        user=request.user
+    ).first()
+
+    if buyer_profile is None:
+        return redirect('buyer')
+
+    payment = get_object_or_404(
+        MealPlanPayment,
+        pk=payment_id,
+        subscription__buyer=buyer_profile
+    )
+
+    if request.method == 'POST':
+
+        action = request.POST.get('action')
+
+        if action == 'pay' and payment.payment_status == 'Pending':
+
+            with transaction.atomic():
+
+                payment.payment_status = 'Successful'
+                payment.paid_at = timezone.now()
+                payment.save(update_fields=[
+                    'payment_status',
+                    'paid_at'
+                ])
+
+                payment.subscription.status = 'Active'
+                payment.subscription.save(update_fields=['status'])
+
+            messages.success(
+                request,
+                f'Payment successful! You are now subscribed to '
+                f'"{payment.subscription.meal_plan.plan_name}".'
+            )
+
+            return redirect('buyer_meal_plans')
+
+        if action == 'cancel':
+
+            payment.payment_status = 'Failed'
+            payment.save(update_fields=['payment_status'])
+
+            payment.subscription.status = 'Cancelled'
+            payment.subscription.save(update_fields=['status'])
+
+            messages.warning(
+                request,
+                'Payment cancelled. You can subscribe again anytime.'
+            )
+
+            return redirect('buyer_meal_plans')
+
+    return render(request, 'menu/meal_plan_payment.html', {
+        'buyer_profile': buyer_profile,
+        'payment': payment,
+    })
+
+
+# SUBSCRIBE TO A MEAL PLAN (BUYER)
 
 
 # UNSUBSCRIBE FROM A MEAL PLAN (BUYER)
@@ -1125,8 +1257,14 @@ def seller_meal_plan_subscribers(request):
         status='Active'
     ).count()
 
+    pending_payments = MealPlanSubscription.objects.filter(
+        meal_plan__seller=request.seller,
+        status='Pending Payment'
+    ).count()
+
     return render(request, 'menu/seller_meal_plan_subscribers.html', {
         'seller_profile': request.seller,
         'meal_plans': meal_plans,
         'total_subscribers': total_subscribers,
+        'pending_payments': pending_payments,
     })

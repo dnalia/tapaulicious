@@ -1,0 +1,379 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meal Plan Payment | Tapaulicious</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --rose: #DE7272;
+            --peach: #FFCA88;
+            --mint: #B4E4D6;
+            --cream: #FFFCF8;
+            --dark: #403737;
+            --muted: #827777;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--cream);
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 900;
+            color: var(--rose);
+            text-decoration: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-size: 14px;
+            font-weight: 800;
+            margin-left: 25px;
+        }
+
+        .nav-links a:hover {
+            color: var(--rose);
+        }
+
+        .pay-container {
+            width: 92%;
+            max-width: 520px;
+            margin: 45px auto 65px;
+        }
+
+        .pay-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .pay-header {
+            background: var(--rose);
+            color: white;
+            padding: 28px 30px;
+            text-align: center;
+        }
+
+        .pay-header h1 {
+            font-size: 20px;
+            font-weight: 900;
+            margin-bottom: 5px;
+        }
+
+        .pay-header p {
+            font-size: 12px;
+            opacity: 0.9;
+            font-weight: 700;
+        }
+
+        .pay-body { padding: 28px 30px; }
+
+        .plan-summary {
+            background: var(--cream);
+            border-radius: 14px;
+            padding: 18px 20px;
+            margin-bottom: 22px;
+        }
+
+        .plan-summary h2 {
+            font-size: 16px;
+            font-weight: 900;
+            margin-bottom: 4px;
+        }
+
+        .plan-summary .shop {
+            color: var(--rose);
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .plan-summary p {
+            font-size: 12px;
+            color: var(--muted);
+            margin: 3px 0;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 800;
+            padding: 9px 0;
+        }
+
+        .summary-row.total {
+            border-top: 2px dashed #F0E4E0;
+            margin-top: 8px;
+            padding-top: 14px;
+            color: var(--dark);
+            font-size: 16px;
+        }
+
+        .summary-row.total span:last-child {
+            color: var(--rose);
+            font-weight: 900;
+        }
+
+        .ref-box {
+            background: #FFF6E9;
+            border-left: 4px solid var(--peach);
+            border-radius: 8px;
+            padding: 11px 15px;
+            font-size: 12px;
+            font-weight: 800;
+            color: #93601B;
+            margin-bottom: 22px;
+            overflow-wrap: anywhere;
+        }
+
+        .demo-note {
+            background: #E4F0FF;
+            border-left: 4px solid #6C9DD5;
+            border-radius: 8px;
+            padding: 11px 15px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #315C8A;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .card-inputs {
+            margin-bottom: 24px;
+        }
+
+        .card-inputs label {
+            display: block;
+            font-size: 11px;
+            font-weight: 900;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .card-inputs input {
+            width: 100%;
+            border: 1px solid #F0E4E0;
+            border-radius: 12px;
+            padding: 12px 15px;
+            font-family: inherit;
+            font-size: 14px;
+            margin-bottom: 15px;
+            outline: none;
+            background: var(--cream);
+        }
+
+        .card-inputs input:focus {
+            border-color: var(--rose);
+        }
+
+        .pay-btn {
+            width: 100%;
+            background: var(--rose);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .pay-btn:hover {
+            background: #c85e5e;
+        }
+
+        .cancel-link {
+            display: block;
+            text-align: center;
+            margin-top: 16px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .cancel-link:hover {
+            color: var(--rose);
+        }
+
+        footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 25px 15px;
+            font-size: 13px;
+            margin-top: auto;
+        }
+
+        footer span { color: var(--peach); font-weight: 900; }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="{% url 'buyer_dashboard' %}" class="logo">Tapaulicious.</a>
+        <div class="nav-links">
+            <a href="{% url 'buyer_meal_plans' %}">← Back to Meal Plans</a>
+        </div>
+    </nav>
+
+    <main class="pay-container">
+
+        <div class="pay-card">
+
+            <div class="pay-header">
+                <h1>🥗 Meal Plan Payment</h1>
+                <p>Complete your subscription payment</p>
+            </div>
+
+            <div class="pay-body">
+
+                <div class="plan-summary">
+                    <h2>{{ payment.subscription.meal_plan.plan_name }}</h2>
+                    <p class="shop">👩‍🍳 {{ payment.subscription.meal_plan.seller.shop_name }}</p>
+                    <p>
+                        <strong>Duration:</strong>
+                        {% if payment.subscription.meal_plan.duration == 'Custom' %}
+                            {{ payment.subscription.meal_plan.custom_duration }}
+                        {% else %}
+                            {{ payment.subscription.meal_plan.duration }}
+                        {% endif %}
+                    </p>
+                    <p>
+                        <strong>Menu:</strong>
+                        {{ payment.subscription.meal_plan.menu_details|truncatechars:120 }}
+                    </p>
+                </div>
+
+                <div class="summary-row">
+                    <span>Subscription Plan</span>
+                    <span>RM {{ payment.amount|floatformat:2 }}</span>
+                </div>
+
+                <div class="summary-row">
+                    <span>Payment Method</span>
+                    <span>{{ payment.get_payment_method_display }}</span>
+                </div>
+
+                <div class="summary-row total">
+                    <span>Total</span>
+                    <span>RM {{ payment.amount|floatformat:2 }}</span>
+                </div>
+
+                <br>
+
+                <div class="ref-box">
+                    🧾 Transaction Reference: {{ payment.transaction_reference }}
+                </div>
+
+                {% if payment.payment_status == 'Pending' %}
+
+                    <div class="demo-note">
+                        ℹ️ This is a <b>demo payment</b> — no real money is charged.
+                        Just fill anything below and click Pay to simulate a successful payment.
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="card-inputs">
+                            <label for="card_name">NAME ON CARD</label>
+                            <input type="text" id="card_name" placeholder="e.g. Ali Bin Abu"
+                                   value="{{ buyer_profile.user.first_name }}" required>
+
+                            <label for="card_number">CARD NUMBER</label>
+                            <input type="text" id="card_number" placeholder="1234 5678 9012 3456"
+                                   maxlength="19" required>
+
+                            <label for="card_expiry">EXPIRY DATE</label>
+                            <input type="text" id="card_expiry" placeholder="MM/YY"
+                                   maxlength="5" required>
+
+                            <label for="card_cvv">CVV</label>
+                            <input type="password" id="card_cvv" placeholder="•••"
+                                   maxlength="3" required>
+                        </div>
+
+                        <button type="submit" name="action" value="pay" class="pay-btn">
+                            💳 Pay RM {{ payment.amount|floatformat:2 }}
+                        </button>
+                    </form>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <button type="submit" name="action" value="cancel" class="cancel-link"
+                                style="background:none;border:none;font-family:inherit;cursor:pointer;">
+                            ✕ Cancel Payment
+                        </button>
+                    </form>
+
+                {% elif payment.payment_status == 'Successful' %}
+
+                    <div class="demo-note" style="background:#E5F7EF;border-left-color:#65B99F;color:#24594B;">
+                        ✅ This payment was already completed on
+                        {{ payment.paid_at|date:"d M Y, g:i a" }}.
+                    </div>
+
+                    <a href="{% url 'buyer_meal_plans' %}" class="pay-btn"
+                       style="display:block;text-align:center;text-decoration:none;">
+                        Back to Meal Plans
+                    </a>
+
+                {% else %}
+
+                    <div class="demo-note" style="background:#FFE0E0;border-left-color:#DE7272;color:#A33D3D;">
+                        ✕ This payment failed or was cancelled.
+                    </div>
+
+                    <a href="{% url 'buyer_meal_plans' %}" class="pay-btn"
+                       style="display:block;text-align:center;text-decoration:none;">
+                        Back to Meal Plans
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer>
+        <p>© 2026 <span>Tapaulicious</span>. Made with ❤️ for homemade food lovers.</p>
+    </footer>
+
+</body>
+</html>

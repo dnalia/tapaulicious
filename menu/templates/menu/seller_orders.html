@@ -290,6 +290,30 @@
             margin-top: 10px;
         }
 
+        /* BUYER'S SPECIAL INSTRUCTIONS */
+        .special-instructions {
+            background: #FFF6E9;
+            border-left: 4px solid #DE7272;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .special-instructions strong {
+            display: block;
+            font-size: 13px;
+            color: #403737;
+            margin-bottom: 5px;
+        }
+
+        .special-instructions p {
+            font-size: 13px;
+            color: #827676;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
         .order-actions {
             display: flex;
             flex-wrap: wrap;
@@ -608,6 +632,8 @@
                     </div>
 
 
+                    <!-- FOOD DETAILS AND SPECIAL INSTRUCTIONS -->
+
                     <div class="food-section">
 
                         <h3>🍱 {{ item.food_name }}</h3>
@@ -619,6 +645,18 @@
                         <div class="order-total">
                             Item Total: RM {{ item.price|floatformat:2 }} × {{ item.quantity }}
                         </div>
+
+                        {% if item.special_instructions %}
+                            <div class="special-instructions">
+                                <strong>📝 Buyer's Special Instructions</strong>
+                                <p>{{ item.special_instructions }}</p>
+                            </div>
+                        {% else %}
+                            <div class="special-instructions">
+                                <strong>📝 Buyer's Special Instructions</strong>
+                                <p>No special instructions provided.</p>
+                            </div>
+                        {% endif %}
 
                     </div>
 

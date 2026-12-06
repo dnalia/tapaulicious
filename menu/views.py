@@ -61,10 +61,13 @@ def add_to_cart(request, food_id):
 
 #VIEW SHOPPING CART 
 # VIEW SHOPPING CART
+
 @login_required(login_url='buyer')
 def view_cart(request):
 
     cart = request.session.get('cart', {})
+    cart_notes = request.session.get('cart_notes', {})
+
     cart_items = []
     total_price = Decimal('0.00')
 
@@ -86,7 +89,8 @@ def view_cart(request):
         cart_items.append({
             'food': food,
             'quantity': quantity,
-            'subtotal': subtotal
+            'subtotal': subtotal,
+            'note': cart_notes.get(str(food_id), '')
         })
 
     return render(request, 'menu/cart.html', {
@@ -95,19 +99,30 @@ def view_cart(request):
     })
 
 
+
 # UPDATE CART QUANTITY
+
 @login_required(login_url='buyer')
 def update_cart(request, food_id):
 
     if request.method == 'POST':
 
         cart = request.session.get('cart', {})
+        cart_notes = request.session.get('cart_notes', {})
+
         food = get_object_or_404(Food, id=food_id)
 
-        quantity = int(request.POST.get('quantity', 1))
+        try:
+            quantity = int(request.POST.get('quantity', 1))
+        except (ValueError, TypeError):
+            messages.error(request, 'Please enter a valid quantity.')
+            return redirect('view_cart')
+
+        note = request.POST.get('note', '').strip()
 
         if quantity <= 0:
             cart.pop(str(food_id), None)
+            cart_notes.pop(str(food_id), None)
 
         elif quantity > food.quantity:
             messages.warning(
@@ -115,27 +130,41 @@ def update_cart(request, food_id):
                 f'Only {food.quantity} units available.'
             )
             cart[str(food_id)] = food.quantity
+            cart_notes[str(food_id)] = note
 
         else:
             cart[str(food_id)] = quantity
+            cart_notes[str(food_id)] = note
+
+            messages.success(
+                request,
+                'Cart quantity and special instructions updated!'
+            )
 
         request.session['cart'] = cart
+        request.session['cart_notes'] = cart_notes
         request.session.modified = True
 
     return redirect('view_cart')
 
 
+
 # REMOVE FOOD FROM CART
+
+
 @login_required(login_url='buyer')
 def remove_from_cart(request, food_id):
 
     if request.method == 'POST':
 
         cart = request.session.get('cart', {})
+        cart_notes = request.session.get('cart_notes', {})
 
         cart.pop(str(food_id), None)
+        cart_notes.pop(str(food_id), None)
 
         request.session['cart'] = cart
+        request.session['cart_notes'] = cart_notes
         request.session.modified = True
 
         messages.success(request, 'Food removed from your cart.')
@@ -409,7 +438,7 @@ def seller_login(request):
     return render(request, 'menu/seller_login.html')
 
 
-# CHECKOUT
+
 @login_required(login_url='buyer')
 def checkout(request):
 
@@ -421,6 +450,7 @@ def checkout(request):
         return redirect('buyer')
 
     cart = request.session.get('cart', {})
+    cart_notes = request.session.get('cart_notes', {})
 
     if not cart:
         messages.warning(request, 'Your cart is empty.')
@@ -464,10 +494,14 @@ def checkout(request):
                     subtotal = food.price * quantity
                     total_price += subtotal
 
+                    # Get special instructions for this food
+                    note = cart_notes.get(str(food_id), '').strip()
+
                     order_foods.append({
                         'food': food,
                         'quantity': quantity,
-                        'subtotal': subtotal
+                        'subtotal': subtotal,
+                        'note': note
                     })
 
                 # Create the main order
@@ -492,7 +526,8 @@ def checkout(request):
                         food_name=food.food_name,
                         seller_name=food.seller.shop_name,
                         price=food.price,
-                        quantity=quantity
+                        quantity=quantity,
+                        special_instructions=item['note']
                     )
 
                     updated = Food.objects.filter(
@@ -509,11 +544,13 @@ def checkout(request):
 
             # Clear cart only after successful order
             request.session['cart'] = {}
+            request.session['cart_notes'] = {}
             request.session.modified = True
 
             messages.success(
                 request,
-                'Order placed successfully! Thank you for your order. Your homemade food is being prepared with love. ❤️'
+                'Order placed successfully! Thank you for your order. '
+                'Your homemade food is being prepared with love. ❤️'
             )
 
             return redirect('buyer_dashboard')
@@ -544,11 +581,15 @@ def checkout(request):
         checkout_items.append({
             'food': food,
             'quantity': quantity,
-            'subtotal': subtotal
+            'subtotal': subtotal,
+            'note': cart_notes.get(str(food_id), '')
         })
 
     if not checkout_items:
-        messages.warning(request, 'Your cart has no available food items.')
+        messages.warning(
+            request,
+            'Your cart has no available food items.'
+        )
         return redirect('view_cart')
 
     return render(request, 'menu/checkout.html', {
@@ -556,6 +597,7 @@ def checkout(request):
         'total_price': total_price,
         'buyer_profile': buyer_profile
     })
+
 
 @seller_required
 def seller_dashboard(request):

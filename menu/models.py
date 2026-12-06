@@ -157,6 +157,8 @@ class OrderItem(models.Model):
         default='Pending'
     )
 
+    special_instructions = models.TextField(blank=True, null=True)
+
     def __str__(self):
         return self.food_name
 

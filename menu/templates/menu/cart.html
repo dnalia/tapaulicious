@@ -140,6 +140,7 @@
 
         .food-details {
             flex: 1;
+            min-width: 0;
         }
 
         .food-details h3 {
@@ -162,6 +163,7 @@
         .quantity-form {
             display: flex;
             align-items: center;
+            flex-wrap: wrap;
             gap: 8px;
             margin-top: 12px;
         }
@@ -186,6 +188,54 @@
             cursor: pointer;
         }
 
+        .update-btn:hover {
+            background: #9dd8c7;
+        }
+
+        /* SPECIAL INSTRUCTIONS */
+        .special-note {
+            flex-basis: 100%;
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .special-note label {
+            display: block;
+            font-size: 13px;
+            font-weight: 900;
+            margin-bottom: 7px;
+        }
+
+        .special-note textarea {
+            display: block;
+            width: 100%;
+            max-width: 400px;
+            min-height: 75px;
+            padding: 10px 12px;
+            border: 1px solid #EADADA;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--dark);
+            resize: vertical;
+            outline: none;
+        }
+
+        .special-note textarea:focus {
+            border-color: var(--rose);
+        }
+
+        .special-note textarea::placeholder {
+            color: #aaa;
+        }
+
+        .special-note small {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
         .remove-btn {
             background: none;
             border: none;
@@ -194,6 +244,10 @@
             font-weight: 900;
             cursor: pointer;
             margin-top: 10px;
+        }
+
+        .remove-btn:hover {
+            color: #C85E5E;
         }
 
         .subtotal {
@@ -352,6 +406,10 @@
             .subtotal {
                 width: 100%;
             }
+
+            .special-note textarea {
+                max-width: 100%;
+            }
         }
     </style>
 </head>
@@ -422,7 +480,7 @@
                                     RM {{ item.food.price }} each
                                 </p>
 
-                                <!-- UPDATE QUANTITY -->
+                                <!-- UPDATE QUANTITY AND SPECIAL INSTRUCTIONS -->
                                 <form method="POST"
                                       action="{% url 'update_cart' item.food.id %}"
                                       class="quantity-form">
@@ -446,6 +504,27 @@
                                     <button type="submit" class="update-btn">
                                         Update
                                     </button>
+
+                                    <!-- SPECIAL INSTRUCTIONS -->
+                                    <div class="special-note">
+
+                                        <label for="note-{{ item.food.id }}">
+                                            📝 Special Instructions
+                                        </label>
+
+                                        <textarea
+                                            name="note"
+                                            id="note-{{ item.food.id }}"
+                                            rows="3"
+                                            maxlength="500"
+                                            placeholder="E.g. No vegetables, less spicy, no onions..."
+                                        >{{ item.note }}</textarea>
+
+                                        <small>
+                                            Let the seller know how you would like your food prepared. Maximum 500 characters.
+                                        </small>
+
+                                    </div>
 
                                 </form>
 

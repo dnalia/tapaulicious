@@ -144,6 +144,26 @@
             padding: 22px;
             border-radius: 17px;
             border: 1px solid #F3EAE6;
+            text-decoration: none;
+            display: block;
+            color: inherit;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(222, 114, 114, 0.15);
+            border-color: #DE7272;
+        }
+
+        .summary-card.active {
+            background: #FFF0EC;
+            border-color: #DE7272;
+        }
+
+        .summary-card.active p {
+            color: #DE7272;
         }
 
         .summary-card h2 {
@@ -545,25 +565,29 @@
 
     <section class="summary-grid">
 
-        <div class="summary-card">
+        <a href="{% url 'seller_orders' %}?status=Pending"
+           class="summary-card {% if status_filter == 'Pending' %}active{% endif %}">
             <h2>{{ pending_count }}</h2>
             <p>Pending Orders</p>
-        </div>
+        </a>
 
-        <div class="summary-card">
+        <a href="{% url 'seller_orders' %}?status=Accepted"
+           class="summary-card {% if status_filter == 'Accepted' %}active{% endif %}">
             <h2>{{ accepted_count }}</h2>
             <p>Accepted Orders</p>
-        </div>
+        </a>
 
-        <div class="summary-card">
+        <a href="{% url 'seller_orders' %}?status=Processing"
+           class="summary-card {% if status_filter == 'Processing' %}active{% endif %}">
             <h2>{{ processing_count }}</h2>
             <p>Processing Orders</p>
-        </div>
+        </a>
 
-        <div class="summary-card">
+        <a href="{% url 'seller_orders' %}?status=Completed"
+           class="summary-card {% if status_filter == 'Completed' %}active{% endif %}">
             <h2>{{ completed_count }}</h2>
             <p>Completed Orders</p>
-        </div>
+        </a>
 
     </section>
 
@@ -572,7 +596,17 @@
 
     <section>
 
-        <h2 class="orders-heading">Your Customer Orders</h2>
+        <h2 class="orders-heading">
+            {% if status_filter %}
+                {{ status_filter }} Orders
+                <a href="{% url 'seller_orders' %}"
+                   style="font-size:12px;font-weight:800;color:#DE7272;text-decoration:none;margin-left:10px;">
+                    ✕ Show All Orders
+                </a>
+            {% else %}
+                Your Customer Orders
+            {% endif %}
+        </h2>
 
         {% if order_items %}
 

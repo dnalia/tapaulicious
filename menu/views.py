@@ -687,19 +687,34 @@ def seller_orders(request):
         'food'
     ).order_by('-order__created_at')
 
+    # Optional status filter from the summary cards, e.g. ?status=Pending
+    status_filter = request.GET.get('status', '')
+
+    if status_filter not in [
+        'Pending', 'Accepted', 'Processing', 'Completed'
+    ]:
+        status_filter = ''
+
+    if status_filter:
+        order_items = order_items.filter(seller_status=status_filter)
+
+    # Counts always reflect all of this seller's orders
+    all_items = request.seller.order_items
+
     context = {
         'seller_profile': request.seller,
         'order_items': order_items,
-        'pending_count': order_items.filter(
+        'status_filter': status_filter,
+        'pending_count': all_items.filter(
             seller_status='Pending'
         ).count(),
-        'accepted_count': order_items.filter(
+        'accepted_count': all_items.filter(
             seller_status='Accepted'
         ).count(),
-        'processing_count': order_items.filter(
+        'processing_count': all_items.filter(
             seller_status='Processing'
         ).count(),
-        'completed_count': order_items.filter(
+        'completed_count': all_items.filter(
             seller_status='Completed'
         ).count(),
     }

@@ -7,10 +7,21 @@ from .models import BuyerProfile, SellerProfile, Food
 
 class BuyerSignupForm(UserCreationForm):
 
-    first_name = forms.CharField(max_length=150)
-    last_name = forms.CharField(max_length=150)
-    email = forms.EmailField()
-    phone_number = forms.CharField(max_length=15)
+    first_name = forms.CharField(
+        max_length=150,
+        widget=forms.TextInput(attrs={'placeholder': 'Enter your first name'})
+    )
+    last_name = forms.CharField(
+        max_length=150,
+        widget=forms.TextInput(attrs={'placeholder': 'Enter your last name'})
+    )
+    email = forms.EmailField(
+        widget=forms.EmailInput(attrs={'placeholder': 'Enter your email address'})
+    )
+    phone_number = forms.CharField(
+        max_length=15,
+        widget=forms.TextInput(attrs={'placeholder': 'e.g. 012-345 6789'})
+    )
 
     delivery_address = forms.CharField(
         widget=forms.Textarea(attrs={

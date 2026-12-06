@@ -44,18 +44,32 @@ def add_to_cart(request, food_id):
 
         current_quantity = cart.get(food_id, 0)
 
+        # Optional quantity chosen on the food card (default 1)
+        try:
+            requested_qty = int(request.POST.get('quantity', 1))
+        except (TypeError, ValueError):
+            requested_qty = 1
+        requested_qty = max(1, requested_qty)
+
         if food.quantity <= 0:
             messages.error(request, 'Sorry, this food is out of stock.')
 
-        elif current_quantity + 1 > food.quantity:
-            messages.warning(request, 'You have reached the available stock limit.')
+        elif current_quantity + requested_qty > food.quantity:
+            messages.warning(
+                request,
+                f'Only {food.quantity} units available for {food.food_name}. '
+                f'You already have {current_quantity} in your cart.'
+            )
 
         else:
-            cart[food_id] = current_quantity + 1
+            cart[food_id] = current_quantity + requested_qty
             request.session['cart'] = cart
             request.session.modified = True
 
-            messages.success(request, f'{food.food_name} added to your cart!')
+            messages.success(request, (
+                f'✅ {food.food_name} added to your cart! '
+                f'Go to My Cart to checkout.'
+            ))
 
     return redirect('buyer_dashboard')
 
@@ -174,6 +188,25 @@ def remove_from_cart(request, food_id):
 
 def home(request):
     return render(request, 'menu/home.html')
+
+
+# SELLER SHOP PAGE (visible to buyers)
+def seller_shop(request, seller_id):
+
+    seller = get_object_or_404(SellerProfile, id=seller_id)
+
+    foods = Food.objects.filter(
+        seller=seller,
+        quantity__gt=0
+    ).order_by('-date_added')
+
+    for food in foods:
+        food.card_qty_options = range(1, min(5, food.quantity) + 1)
+
+    return render(request, 'menu/seller_shop.html', {
+        'seller': seller,
+        'foods': foods
+    })
 
 """def buyer_profile(request):
     return render (request, 'menu/buyer_profile.html   ')"""
@@ -312,9 +345,15 @@ def buyer_dashboard(request):
         status__in=['Pending', 'Processing']
     ).order_by('-created_at')[:3]
 
+    # Quantity options for each food card dropdown (1..min(5, stock))
+    food_list = []
+    for food in foods:
+        food.card_qty_options = range(1, min(5, food.quantity) + 1)
+        food_list.append(food)
+
     return render(request, 'menu/buyer_dashboard.html', {
         'buyer_profile': buyer_profile,
-        'foods': foods,
+        'foods': food_list,
         'cart_count': cart_count,
         'cart_total': cart_total,
         'active_orders': active_orders
@@ -404,6 +443,17 @@ def order_details(request, order_id):
         id=order_id,
         buyer=buyer_profile
     )
+
+    # Map order status to timeline step (0=Placed,1=Preparing,2=On the Way,3=Completed)
+    STATUS_STEPS = {
+        'Pending': 0,
+        'Accepted': 1,
+        'Processing': 1,
+        'Completed': 3,
+        'Cancelled': -1,
+        'Rejected': -1,
+    }
+    order.status_index = STATUS_STEPS.get(order.status, 0)
 
     return render(request, 'menu/order_details.html', {
         'buyer_profile': buyer_profile,

@@ -534,7 +534,8 @@
 
                                     {% csrf_token %}
 
-                                    <button type="submit" class="remove-btn">
+                                    <button type="submit" class="remove-btn"
+                                            onclick="return confirm('Remove this item from your cart?');">
                                         Remove
                                     </button>
 

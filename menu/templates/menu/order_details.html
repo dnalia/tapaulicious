@@ -385,6 +385,85 @@
                 margin-left: 90px;
             }
         }
+        /* ORDER TRACKING TIMELINE */
+        .track-timeline {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+
+        .track-step {
+            text-align: center;
+            flex: 1;
+        }
+
+        .track-dot {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: #F3EFEA;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin: 0 auto 10px;
+            filter: grayscale(1);
+            opacity: 0.55;
+        }
+
+        .track-step.done .track-dot {
+            background: var(--mint);
+            filter: none;
+            opacity: 1;
+            box-shadow: 0 0 0 4px rgba(180, 228, 214, 0.35);
+        }
+
+        .track-step p {
+            font-weight: 900;
+            font-size: 14px;
+        }
+
+        .track-step small {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .track-line {
+            flex: 1;
+            height: 4px;
+            background: #EDE8E2;
+            border-radius: 2px;
+            margin-top: 24px;
+        }
+
+        .track-line.done-line {
+            background: var(--mint);
+        }
+
+        .track-cancelled {
+            margin-top: 15px;
+            background: #FDE2E2;
+            color: #C0392B;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-weight: 800;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .track-step small {
+                display: none;
+            }
+
+            .track-dot {
+                width: 40px;
+                height: 40px;
+                font-size: 17px;
+            }
+        }
+
     </style>
 </head>
 
@@ -440,6 +519,53 @@
                 </span>
             </div>
 
+        </section>
+
+        <!-- ORDER TRACKING TIMELINE -->
+        <section class="details-card">
+            <h2 class="card-heading">Track Your Order 🚚</h2>
+
+            {% with current_index=order.status_index %}
+            <div class="track-timeline">
+
+                <div class="track-step {% if current_index >= 0 %}done{% endif %}">
+                    <div class="track-dot">📝</div>
+                    <p>Placed</p>
+                    <small>Order received</small>
+                </div>
+
+                <div class="track-line {% if current_index >= 1 %}done-line{% endif %}"></div>
+
+                <div class="track-step {% if current_index >= 1 %}done{% endif %}">
+                    <div class="track-dot">👨‍🍳</div>
+                    <p>Preparing</p>
+                    <small>Seller accepted</small>
+                </div>
+
+                <div class="track-line {% if current_index >= 2 %}done-line{% endif %}"></div>
+
+                <div class="track-step {% if current_index >= 2 %}done{% endif %}">
+                    <div class="track-dot">🛵</div>
+                    <p>On the Way</p>
+                    <small>Out for delivery</small>
+                </div>
+
+                <div class="track-line {% if current_index >= 3 %}done-line{% endif %}"></div>
+
+                <div class="track-step {% if current_index >= 3 %}done{% endif %}">
+                    <div class="track-dot">🎉</div>
+                    <p>Completed</p>
+                    <small>Enjoy your meal!</small>
+                </div>
+
+            </div>
+
+            {% if order.status == 'Cancelled' %}
+                <p class="track-cancelled">
+                    ✕ This order was cancelled.
+                </p>
+            {% endif %}
+            {% endwith %}
         </section>
 
         <!-- DELIVERY AND PAYMENT INFORMATION -->

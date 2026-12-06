@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ seller.shop_name }} | Tapaulicious</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --rose: #DE7272;
+            --peach: #FFCA88;
+            --mint: #B4E4D6;
+            --cream: #FFFCF8;
+            --dark: #403737;
+            --muted: #827777;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--cream);
+            color: var(--dark);
+        }
+
+        .navbar {
+            background: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            color: var(--rose);
+            font-size: 25px;
+            font-weight: 900;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .nav-links a:hover {
+            color: var(--rose);
+        }
+
+        .container {
+            width: 86%;
+            max-width: 1100px;
+            margin: 45px auto 70px;
+        }
+
+        /* SHOP HEADER */
+        .shop-header {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            padding: 30px;
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .shop-avatar {
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            background: var(--peach);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            flex-shrink: 0;
+        }
+
+        .shop-header h1 {
+            font-size: 26px;
+            font-weight: 900;
+        }
+
+        .shop-category {
+            color: var(--rose);
+            font-weight: 800;
+            font-size: 13px;
+            margin: 5px 0;
+        }
+
+        .shop-description {
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 700;
+            max-width: 600px;
+        }
+
+        .section-heading {
+            margin-bottom: 22px;
+        }
+
+        .section-heading h2 {
+            font-size: 22px;
+            font-weight: 900;
+        }
+
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 22px;
+        }
+
+        .food-card {
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: 0.3s ease;
+        }
+
+        .food-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .food-card img {
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+        }
+
+        .food-placeholder {
+            width: 100%;
+            height: 170px;
+            background: #FFF6A9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 45px;
+        }
+
+        .food-info {
+            padding: 16px;
+        }
+
+        .food-info h3 {
+            font-size: 16px;
+            font-weight: 900;
+        }
+
+        .food-description {
+            color: var(--muted);
+            font-size: 12.5px;
+            font-weight: 700;
+            margin: 8px 0;
+        }
+
+        .food-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+        }
+
+        .price {
+            color: var(--rose);
+            font-weight: 900;
+            font-size: 16px;
+        }
+
+        .add-form {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .qty-select {
+            padding: 7px 5px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .add-btn {
+            background: var(--rose);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-family: inherit;
+            font-weight: 900;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .add-btn:hover {
+            background: #C85E5E;
+        }
+
+        .stock {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 800;
+            margin-top: 10px;
+        }
+
+        .stock-low {
+            color: #C0392B;
+        }
+
+        .empty-food {
+            background: white;
+            padding: 45px 20px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .empty-food h3 {
+            margin-bottom: 8px;
+        }
+
+        .empty-food p {
+            color: var(--muted);
+        }
+
+        footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 25px;
+            font-size: 13px;
+        }
+
+        footer span {
+            color: var(--peach);
+            font-weight: 900;
+        }
+
+        @media (max-width: 650px) {
+            .shop-header {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="{% url 'buyer_dashboard' %}" class="logo">
+            Tapaulicious.
+        </a>
+
+        <div class="nav-links">
+            <a href="{% url 'buyer_dashboard' %}">Explore Food</a>
+            <a href="{% url 'view_cart' %}">My Cart</a>
+            <a href="{% url 'my_orders' %}">My Orders</a>
+            <a href="{% url 'buyer_profile' %}">My Profile</a>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <!-- SHOP HEADER -->
+        <div class="shop-header">
+            <div class="shop-avatar">👩‍🍳</div>
+
+            <div>
+                <h1>{{ seller.shop_name }}</h1>
+                <p class="shop-category">{{ seller.food_category }}</p>
+                <p class="shop-description">{{ seller.business_description }}</p>
+            </div>
+        </div>
+
+        <!-- FOOD LIST -->
+        <div class="section-heading">
+            <h2>Menu by {{ seller.shop_name }} 🍽️</h2>
+        </div>
+
+        <div class="food-grid">
+
+            {% for food in foods %}
+
+                <div class="food-card">
+
+                    {% if food.image %}
+                        <img src="{{ food.image.url }}" alt="{{ food.food_name }}">
+                    {% else %}
+                        <div class="food-placeholder">🍱</div>
+                    {% endif %}
+
+                    <div class="food-info">
+                        <h3>{{ food.food_name }}</h3>
+
+                        <p class="food-description">{{ food.description }}</p>
+
+                        <div class="food-bottom">
+                            <span class="price">RM {{ food.price }}</span>
+
+                            <form method="POST" action="{% url 'add_to_cart' food.id %}" class="add-form">
+                                {% csrf_token %}
+                                <select name="quantity" class="qty-select" aria-label="Quantity">
+                                    {% for n in food.card_qty_options %}
+                                        <option value="{{ n }}">{{ n }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button class="add-btn" type="submit">+ Add</button>
+                            </form>
+                        </div>
+
+                        <p class="stock {% if food.quantity <= 2 %}stock-low{% endif %}">
+                            {% if food.quantity <= 2 %}
+                                🔥 Only {{ food.quantity }} left!
+                            {% else %}
+                                {{ food.quantity }} available
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+            {% empty %}
+
+                <div class="empty-food">
+                    <h3>No food available yet 🍽️</h3>
+                    <p>This cook hasn't listed any meals. Check back soon!</p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </main>
+
+    <footer>
+        <p>
+            © 2026 <span>Tapaulicious</span>.
+            Made with ❤️ for homemade food lovers.
+        </p>
+    </footer>
+
+</body>
+</html>

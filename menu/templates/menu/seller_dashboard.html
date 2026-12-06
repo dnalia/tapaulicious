@@ -600,9 +600,17 @@
                 <span class="menu-text">Meal Plans</span>
             </a>
 
-            <a href="#">
+            <a href="{% url 'seller_meal_plan_subscribers' %}">
+                <span class="menu-icon">👥</span>
+                <span class="menu-text">Subscribers</span>
+            </a>
+
+            <a href="{% url 'seller_notifications' %}">
                 <span class="menu-icon">🔔</span>
                 <span class="menu-text">Notifications</span>
+                {% if seller_unread_notifications %}
+                    <span class="notif-badge" style="margin-left:auto;background:#E5484D;color:#fff;font-size:11px;font-weight:900;min-width:20px;height:20px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 6px;">{{ seller_unread_notifications }}</span>
+                {% endif %}
             </a>
 
             <a href="{% url 'seller_shop_profile' %}">
@@ -650,7 +658,12 @@
 
             <div class="topbar-right">
                 <span class="date-label" id="currentDate"></span>
-                <button type="button" class="notification-btn">🔔</button>
+                <a href="{% url 'seller_notifications' %}" class="notification-btn" style="position:relative;text-decoration:none;">
+                    🔔
+                    {% if seller_unread_notifications %}
+                        <span style="position:absolute;top:-6px;right:-6px;background:#E5484D;color:#fff;font-size:11px;font-weight:900;min-width:18px;height:18px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px;">{{ seller_unread_notifications }}</span>
+                    {% endif %}
+                </a>
             </div>
 
         </header>

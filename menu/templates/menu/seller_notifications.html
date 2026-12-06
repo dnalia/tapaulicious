@@ -1,0 +1,502 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | Tapaulicious</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        body {
+            background: #FFFCF8;
+            color: #403737;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #F2EAE6;
+        }
+
+        .logo {
+            color: #DE7272;
+            font-size: 25px;
+            font-weight: 900;
+            text-decoration: none;
+            margin-bottom: 45px;
+        }
+
+        .sidebar-label {
+            font-size: 11px;
+            font-weight: 900;
+            color: #B7AAAA;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 15px;
+            margin-bottom: 8px;
+            text-decoration: none;
+            color: #817575;
+            font-size: 14px;
+            font-weight: 800;
+            border-radius: 12px;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: #FFF0EC;
+            color: #DE7272;
+        }
+
+        .menu-icon {
+            font-size: 19px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .seller-mini-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 5px;
+            border-top: 1px solid #F2EAE6;
+        }
+
+        .profile-avatar {
+            font-size: 25px;
+        }
+
+        .profile-info strong,
+        .profile-info span {
+            display: block;
+        }
+
+        .profile-info strong {
+            font-size: 13px;
+        }
+
+        .profile-info span {
+            font-size: 11px;
+            color: #A99D9D;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: #FFF0EC;
+            color: #DE7272;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 40px;
+            width: calc(100% - 250px);
+        }
+
+        .page-heading h1 {
+            font-size: 29px;
+            font-weight: 900;
+        }
+
+        .page-heading p {
+            color: #9B8E8E;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            border-radius: 10px;
+            background: #E9F8F1;
+            color: #34765C;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .message.error {
+            background: #FFF0EC;
+            color: #C45D5D;
+        }
+
+        .notif-list {
+            margin-top: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .notif-card {
+            background: white;
+            border: 1px solid #F3EAE6;
+            border-radius: 17px;
+            padding: 20px 24px;
+            display: flex;
+            gap: 18px;
+            align-items: flex-start;
+            text-decoration: none;
+            color: inherit;
+            transition: 0.2s;
+        }
+
+        .notif-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(222, 114, 114, 0.15);
+            border-color: #DE7272;
+        }
+
+        .notif-card.unread {
+            background: #FFF7F4;
+            border-color: #F5C9C0;
+        }
+
+        .notif-icon {
+            font-size: 26px;
+            line-height: 1;
+            margin-top: 3px;
+        }
+
+        .notif-body {
+            flex: 1;
+        }
+
+        .notif-title {
+            font-size: 15px;
+            font-weight: 900;
+            color: #403737;
+        }
+
+        .notif-message {
+            font-size: 13.5px;
+            color: #817575;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        .notif-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .notif-type {
+            font-size: 10.5px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #FFF0EC;
+            color: #DE7272;
+        }
+
+        .notif-type.subscription {
+            background: #EDF6EE;
+            color: #4E8D5B;
+        }
+
+        .notif-date {
+            font-size: 11.5px;
+            color: #B7AAAA;
+            font-weight: 700;
+        }
+
+        .notif-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #DE7272;
+            flex-shrink: 0;
+            margin-top: 8px;
+        }
+
+        .notif-arrow {
+            color: #DE7272;
+            font-weight: 900;
+            font-size: 18px;
+            align-self: center;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 90px 20px;
+        }
+
+        .empty-state .emoji {
+            font-size: 55px;
+            margin-bottom: 18px;
+        }
+
+        .empty-state h3 {
+            font-size: 19px;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            color: #A39696;
+            font-size: 13px;
+        }
+
+        .clear-all {
+            display: inline-block;
+            margin-top: 22px;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 10px;
+            background: #FFF0EC;
+            color: #DE7272;
+            font-weight: 900;
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        @media (max-width: 1000px) {
+            .sidebar {
+                width: 210px;
+            }
+
+            .main-content {
+                margin-left: 210px;
+                width: calc(100% - 210px);
+                padding: 30px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                width: 70px;
+                padding: 25px 10px;
+            }
+
+            .logo {
+                font-size: 0;
+                text-align: center;
+            }
+
+            .logo::first-letter {
+                font-size: 25px;
+            }
+
+            .sidebar-label,
+            .menu-text,
+            .profile-info {
+                display: none;
+            }
+
+            .sidebar-menu a {
+                justify-content: center;
+                padding: 13px 5px;
+            }
+
+            .seller-mini-profile {
+                justify-content: center;
+            }
+
+            .logout-btn {
+                font-size: 0;
+            }
+
+            .logout-btn::after {
+                content: "↪";
+                font-size: 20px;
+            }
+
+            .main-content {
+                margin-left: 70px;
+                width: calc(100% - 70px);
+                padding: 25px 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <a href="{% url 'home' %}" class="logo">tapaulicious.</a>
+
+    <p class="sidebar-label">MAIN MENU</p>
+
+    <div class="sidebar-menu">
+
+        <a href="{% url 'seller_dashboard' %}">
+            <span class="menu-icon">🏠</span>
+            <span class="menu-text">Dashboard</span>
+        </a>
+
+        <a href="{% url 'seller_foods' %}">
+            <span class="menu-icon">🍱</span>
+            <span class="menu-text">My Food Listings</span>
+        </a>
+
+        <a href="{% url 'seller_orders' %}">
+            <span class="menu-icon">📦</span>
+            <span class="menu-text">Incoming Orders</span>
+        </a>
+
+        <a href="{% url 'seller_meal_plans' %}">
+            <span class="menu-icon">🥗</span>
+            <span class="menu-text">Meal Plans</span>
+        </a>
+
+        <a href="{% url 'seller_meal_plan_subscribers' %}">
+            <span class="menu-icon">👥</span>
+            <span class="menu-text">Subscribers</span>
+        </a>
+
+        <a href="{% url 'seller_notifications' %}" class="active">
+            <span class="menu-icon">🔔</span>
+            <span class="menu-text">Notifications</span>
+        </a>
+
+        <a href="{% url 'seller_shop_profile' %}">
+            <span class="menu-icon">🏪</span>
+            <span class="menu-text">Shop Profile</span>
+        </a>
+
+    </div>
+
+    <div class="sidebar-bottom">
+
+        <div class="seller-mini-profile">
+            <div class="profile-avatar">👩🏻‍🍳</div>
+
+            <div class="profile-info">
+                <strong>{{ request.user.first_name|default:request.user.username }}</strong>
+                <span>Seller Account</span>
+            </div>
+        </div>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">↪ Log Out</button>
+        </form>
+
+    </div>
+
+</aside>
+
+
+<main class="main-content">
+
+    <header class="page-heading">
+        <h1>Notifications 🔔</h1>
+        <p>Updates about new orders and meal plan subscriptions.</p>
+    </header>
+
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message {% if message.tags == 'error' %}error{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+
+    {% if notifications %}
+
+        <div class="notif-list">
+
+            {% for notif in notifications %}
+
+                {% if notif.link %}
+                    <a href="{{ notif.link }}"
+                       class="notif-card {% if not notif.is_read %}unread{% endif %}">
+                {% else %}
+                    <div class="notif-card {% if not notif.is_read %}unread{% endif %}">
+                {% endif %}
+
+                        <div class="notif-icon">
+                            {% if notif.notification_type == 'order' %}
+                                📦
+                            {% else %}
+                                🥗
+                            {% endif %}
+                        </div>
+
+                        <div class="notif-body">
+                            <div class="notif-title">{{ notif.title }}</div>
+                            <div class="notif-message">{{ notif.message }}</div>
+
+                            <div class="notif-meta">
+                                <span class="notif-type {{ notif.notification_type }}">
+                                    {% if notif.notification_type == 'order' %}
+                                        NEW ORDER
+                                    {% else %}
+                                        SUBSCRIPTION
+                                    {% endif %}
+                                </span>
+                                <span class="notif-date">{{ notif.created_at|date:"d M Y, h:i A" }}</span>
+                            </div>
+                        </div>
+
+                        {% if not notif.is_read %}
+                            <span class="notif-dot"></span>
+                        {% endif %}
+
+                        {% if notif.link %}
+                            <span class="notif-arrow">›</span>
+                        </a>
+                        {% else %}
+                            </div>
+                        {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+            <div class="emoji">🔕</div>
+            <h3>No notifications yet</h3>
+            <p>
+                When buyers order your food or subscribe to your
+                meal plans, you will see updates here.
+            </p>
+        </div>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>

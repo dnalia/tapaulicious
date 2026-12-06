@@ -3,7 +3,7 @@ from django.contrib.auth import authenticate, login,logout
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from .forms import BuyerSignupForm, SellerSignupForm, FoodForm, SellerProfileForm,BuyerProfileForm
-from .models import SellerProfile, Food, BuyerProfile, Order, OrderItem, MealPlan, MealPlanSubscription
+from .models import SellerProfile, Food, BuyerProfile, Order, OrderItem, MealPlan, MealPlanSubscription, SellerNotification
 from decimal import Decimal, InvalidOperation
 from django.db import transaction
 from django.db.models import F
@@ -610,6 +610,18 @@ def checkout(request):
                         special_instructions=item['note']
                     )
 
+                    SellerNotification.objects.create(
+                        seller=food.seller,
+                        notification_type='order',
+                        title=f'New order from {buyer_profile.user.username}',
+                        message=(
+                            f'{buyer_profile.user.username} ordered '
+                            f'{quantity} x {food.food_name} '
+                            f'(RM{food.price} each).'
+                        ),
+                        link='/seller/orders/'
+                    )
+
                     updated = Food.objects.filter(
                         id=food.id,
                         quantity__gte=quantity
@@ -1034,6 +1046,17 @@ def subscribe_meal_plan(request, plan_id):
             subscription.save(update_fields=['status'])
 
         if created:
+            SellerNotification.objects.create(
+                seller=meal_plan.seller,
+                notification_type='subscription',
+                title=f'New subscriber: {buyer_profile.user.username}',
+                message=(
+                    f'{buyer_profile.user.username} subscribed to your '
+                    f'meal plan "{meal_plan.plan_name}".'
+                ),
+                link='/seller/meal-plans/subscribers/'
+            )
+
             messages.success(
                 request,
                 f'You have subscribed to "{meal_plan.plan_name}"!'
@@ -1072,6 +1095,21 @@ def unsubscribe_meal_plan(request, plan_id):
             messages.warning(request, 'You are not subscribed to this plan.')
 
     return redirect('buyer_meal_plans')
+
+
+# SELLER NOTIFICATIONS PAGE
+@seller_required
+def seller_notifications(request):
+
+    notifications = request.seller.notifications.all()[:50]
+
+    # Opening the page marks everything as read, so the red badge clears
+    request.seller.notifications.filter(is_read=False).update(is_read=True)
+
+    return render(request, 'menu/seller_notifications.html', {
+        'seller_profile': request.seller,
+        'notifications': notifications,
+    })
 
 
 # SELLER: VIEW MEAL PLAN SUBSCRIBERS

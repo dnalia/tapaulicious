@@ -29,6 +29,7 @@ urlpatterns = [
     path('seller/foods/', views.seller_foods, name='seller_foods'),
     path('seller/foods/<int:pk>/edit/', views.seller_editfood, name='seller_editfood'),
     path('seller/foods/<int:pk>/delete/', views.seller_deletefood, name='seller_deletefood'),
+    path('seller/notifications/', views.seller_notifications, name='seller_notifications'),
     path('seller/orders/', views.seller_orders, name='seller_orders'),
     path('seller/meal-plans/', views.seller_meal_plans, name='seller_meal_plans'),
     path('seller/meal-plans/add/', views.seller_add_meal_plan, name='seller_add_meal_plan'),

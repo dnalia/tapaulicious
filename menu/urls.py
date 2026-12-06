@@ -32,6 +32,12 @@ urlpatterns = [
     path('seller/meal-plans/', views.seller_meal_plans, name='seller_meal_plans'),
     path('seller/meal-plans/add/', views.seller_add_meal_plan, name='seller_add_meal_plan'),
     path('seller/meal-plans/<int:pk>/edit/', views.seller_add_meal_plan, name='seller_edit_meal_plan'),
+    path('seller/meal-plans/subscribers/', views.seller_meal_plan_subscribers, name='seller_meal_plan_subscribers'),
+
+    #buyer meal plan subscriptions
+    path('meal-plans/', views.buyer_meal_plans, name='buyer_meal_plans'),
+    path('meal-plans/<int:plan_id>/subscribe/', views.subscribe_meal_plan, name='subscribe_meal_plan'),
+    path('meal-plans/<int:plan_id>/unsubscribe/', views.unsubscribe_meal_plan, name='unsubscribe_meal_plan'),
 ]
 
 if settings.DEBUG:

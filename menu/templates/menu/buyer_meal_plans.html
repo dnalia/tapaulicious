@@ -1,0 +1,401 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meal Plans | Tapaulicious</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --rose: #DE7272;
+            --peach: #FFCA88;
+            --mint: #B4E4D6;
+            --cream: #FFFCF8;
+            --dark: #403737;
+            --muted: #827777;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--cream);
+            color: var(--dark);
+        }
+
+        .navbar {
+            background: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 900;
+            color: var(--rose);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-size: 14px;
+            font-weight: 800;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--rose);
+        }
+
+        .logout-btn {
+            background: var(--rose);
+            color: white !important;
+            padding: 9px 18px;
+            border-radius: 20px;
+        }
+
+        .container {
+            width: 86%;
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .messages-container {
+            margin: 25px 0 0;
+        }
+
+        .alert-message {
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            font-weight: 800;
+        }
+
+        .alert-message.success {
+            background: var(--mint);
+            color: #24594B;
+        }
+
+        .alert-message.error {
+            background: #FFE0E0;
+            color: #A33D3D;
+        }
+
+        .alert-message.warning,
+        .alert-message.info {
+            background: #FFF0D6;
+            color: #93601B;
+        }
+
+        .welcome-section {
+            padding: 45px 0 30px;
+        }
+
+        .welcome-section h1 {
+            font-size: 32px;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .welcome-section h1 span {
+            color: var(--rose);
+        }
+
+        .welcome-section p {
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 65px;
+        }
+
+        .plan-card {
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .plan-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .plan-body {
+            padding: 22px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .plan-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .plan-icon {
+            font-size: 32px;
+        }
+
+        .plan-shop {
+            color: var(--rose);
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        .plan-card h3 {
+            font-size: 18px;
+            font-weight: 900;
+            margin-bottom: 7px;
+        }
+
+        .plan-description {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+
+        .plan-info {
+            background: var(--cream);
+            padding: 13px 15px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+        .plan-info p {
+            font-size: 12px;
+            color: #827676;
+            margin: 4px 0;
+            line-height: 1.6;
+        }
+
+        .plan-price {
+            color: var(--rose);
+            font-size: 20px;
+            font-weight: 900;
+            margin-bottom: 16px;
+            margin-top: auto;
+        }
+
+        .subscribe-btn {
+            width: 100%;
+            background: var(--rose);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .subscribe-btn:hover {
+            background: #c85e5e;
+        }
+
+        .subscribed-btn {
+            width: 100%;
+            background: #E5F7EF;
+            color: #39815F;
+            border: 2px solid #65B99F;
+            padding: 11px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .subscribed-btn:hover {
+            background: #FFE0E0;
+            color: #A33D3D;
+            border-color: #DE7272;
+        }
+
+        .subscribed-tag {
+            background: #E5F7EF;
+            color: #39815F;
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-size: 10px;
+            font-weight: 900;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 55px 20px;
+            background: white;
+            border-radius: 18px;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .empty-state .emoji {
+            font-size: 45px;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 900px) {
+            .plans-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 600px) {
+            .navbar { flex-direction: column; gap: 15px; }
+            .nav-links { flex-wrap: wrap; justify-content: center; }
+            .plans-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="{% url 'buyer_dashboard' %}" class="logo">Tapaulicious.</a>
+
+        <div class="nav-links">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'buyer_dashboard' %}">Explore Food</a>
+            <a href="{% url 'buyer_meal_plans' %}" class="active">Meal Plans</a>
+            <a href="{% url 'view_cart' %}">My Cart</a>
+            <a href="{% url 'my_orders' %}">My Orders</a>
+            <a href="{% url 'buyer_profile' %}">My Profile</a>
+
+            <a href="{% url 'buyer_logout' %}" class="logout-btn"
+               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                Logout
+            </a>
+
+            <form id="logout-form" method="POST" action="{% url 'buyer_logout' %}" style="display:none;">
+                {% csrf_token %}
+            </form>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        {% if messages %}
+            <div class="messages-container">
+                {% for message in messages %}
+                    <div class="alert-message {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <section class="welcome-section">
+            <h1>Meal Plans <span>🥗</span></h1>
+            <p>Subscribe to weekly or monthly homemade meal packages from your favourite sellers.</p>
+        </section>
+
+        <div class="plans-grid">
+
+            {% for plan in meal_plans %}
+
+                <div class="plan-card">
+
+                    <div class="plan-body">
+
+                        <div class="plan-top">
+                            <div class="plan-icon">🥗</div>
+
+                            {% if plan.id in my_subscriptions %}
+                                <span class="subscribed-tag">✓ SUBSCRIBED</span>
+                            {% endif %}
+                        </div>
+
+                        <p class="plan-shop">👩‍🍳 {{ plan.seller.shop_name }}</p>
+
+                        <h3>{{ plan.plan_name }}</h3>
+
+                        <p class="plan-description">{{ plan.description }}</p>
+
+                        <div class="plan-info">
+                            <p>
+                                <strong>Duration:</strong>
+                                {% if plan.duration == 'Custom' %}
+                                    {{ plan.custom_duration }}
+                                {% else %}
+                                    {{ plan.duration }}
+                                {% endif %}
+                            </p>
+
+                            <p>
+                                <strong>Menu Details:</strong><br>
+                                {{ plan.menu_details|linebreaksbr }}
+                            </p>
+                        </div>
+
+                        <p class="plan-price">RM {{ plan.price|floatformat:2 }}</p>
+
+                        {% if plan.id in my_subscriptions %}
+                            <form method="POST" action="{% url 'unsubscribe_meal_plan' plan.id %}"
+                                  onsubmit="return confirm('Cancel your subscription to this meal plan?');">
+                                {% csrf_token %}
+                                <button type="submit" class="subscribed-btn">
+                                    ✓ Subscribed — Click to Cancel
+                                </button>
+                            </form>
+                        {% else %}
+                            <form method="POST" action="{% url 'subscribe_meal_plan' plan.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="subscribe-btn">
+                                    Subscribe to this Plan
+                                </button>
+                            </form>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <div class="empty-state">
+                    <div class="emoji">🥗</div>
+                    <h3>No meal plans available yet</h3>
+                    <p>Please check again later for meal packages from our sellers!</p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </main>
+
+</body>
+</html>

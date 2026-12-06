@@ -204,3 +204,37 @@ class MealPlan(models.Model):
 
     def __str__(self):
         return self.plan_name
+
+
+class MealPlanSubscription(models.Model):
+
+    STATUS_CHOICES = [
+        ('Active', 'Active'),
+        ('Cancelled', 'Cancelled'),
+    ]
+
+    meal_plan = models.ForeignKey(
+        MealPlan,
+        on_delete=models.CASCADE,
+        related_name='subscriptions'
+    )
+
+    buyer = models.ForeignKey(
+        BuyerProfile,
+        on_delete=models.CASCADE,
+        related_name='meal_plan_subscriptions'
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='Active'
+    )
+
+    subscribed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('meal_plan', 'buyer')
+
+    def __str__(self):
+        return f"{self.buyer.user.username} - {self.meal_plan.plan_name}"

@@ -3,7 +3,7 @@ from django.contrib.auth import authenticate, login,logout
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from .forms import BuyerSignupForm, SellerSignupForm, FoodForm, SellerProfileForm,BuyerProfileForm
-from .models import SellerProfile, Food, BuyerProfile, Order, OrderItem, MealPlan
+from .models import SellerProfile, Food, BuyerProfile, Order, OrderItem, MealPlan, MealPlanSubscription
 from decimal import Decimal, InvalidOperation
 from django.db import transaction
 from django.db.models import F
@@ -877,4 +877,123 @@ def seller_meal_plans(request):
     return render(request, 'menu/seller_meal_plans.html', {
         'seller_profile': request.seller,
         'meal_plans': meal_plans,
+    })
+
+# BROWSE AVAILABLE MEAL PLANS (BUYER)
+@login_required(login_url='buyer')
+def buyer_meal_plans(request):
+
+    buyer_profile = BuyerProfile.objects.filter(user=request.user).first()
+
+    if buyer_profile is None:
+        return redirect('buyer')
+
+    meal_plans = MealPlan.objects.select_related(
+        'seller'
+    ).filter(
+        is_active=True
+    ).order_by('-created_at')
+
+    # Map of plan id -> subscription, so the template knows which
+    # plans this buyer is already subscribed to
+    my_subscriptions = {
+        sub.meal_plan_id: sub
+        for sub in MealPlanSubscription.objects.filter(
+            buyer=buyer_profile,
+            status='Active'
+        )
+    }
+
+    return render(request, 'menu/buyer_meal_plans.html', {
+        'buyer_profile': buyer_profile,
+        'meal_plans': meal_plans,
+        'my_subscriptions': my_subscriptions,
+    })
+
+
+# SUBSCRIBE TO A MEAL PLAN (BUYER)
+@login_required(login_url='buyer')
+def subscribe_meal_plan(request, plan_id):
+
+    if request.method == 'POST':
+
+        buyer_profile = BuyerProfile.objects.filter(user=request.user).first()
+
+        if buyer_profile is None:
+            return redirect('buyer')
+
+        meal_plan = get_object_or_404(
+            MealPlan,
+            pk=plan_id,
+            is_active=True
+        )
+
+        subscription, created = MealPlanSubscription.objects.get_or_create(
+            meal_plan=meal_plan,
+            buyer=buyer_profile,
+            defaults={'status': 'Active'}
+        )
+
+        if not created and subscription.status == 'Cancelled':
+            subscription.status = 'Active'
+            subscription.save(update_fields=['status'])
+
+        if created:
+            messages.success(
+                request,
+                f'You have subscribed to "{meal_plan.plan_name}"!'
+            )
+        else:
+            messages.info(
+                request,
+                f'You are already subscribed to "{meal_plan.plan_name}".'
+            )
+
+    return redirect('buyer_meal_plans')
+
+
+# UNSUBSCRIBE FROM A MEAL PLAN (BUYER)
+@login_required(login_url='buyer')
+def unsubscribe_meal_plan(request, plan_id):
+
+    if request.method == 'POST':
+
+        buyer_profile = BuyerProfile.objects.filter(user=request.user).first()
+
+        if buyer_profile is None:
+            return redirect('buyer')
+
+        subscription = MealPlanSubscription.objects.filter(
+            meal_plan_id=plan_id,
+            buyer=buyer_profile,
+            status='Active'
+        ).first()
+
+        if subscription:
+            subscription.status = 'Cancelled'
+            subscription.save(update_fields=['status'])
+            messages.success(request, 'Subscription cancelled.')
+        else:
+            messages.warning(request, 'You are not subscribed to this plan.')
+
+    return redirect('buyer_meal_plans')
+
+
+# SELLER: VIEW MEAL PLAN SUBSCRIBERS
+@seller_required
+def seller_meal_plan_subscribers(request):
+
+    meal_plans = request.seller.meal_plans.prefetch_related(
+        'subscriptions__buyer__user'
+    ).order_by('-created_at')
+
+    total_subscribers = MealPlanSubscription.objects.filter(
+        meal_plan__seller=request.seller,
+        status='Active'
+    ).count()
+
+    return render(request, 'menu/seller_meal_plan_subscribers.html', {
+        'seller_profile': request.seller,
+        'meal_plans': meal_plans,
+        'total_subscribers': total_subscribers,
     })

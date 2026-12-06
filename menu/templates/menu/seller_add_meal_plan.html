@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta name="theme-color" content="#DE7272">
+    <link rel="manifest" href="/static/pwa/manifest.json">
+    <link rel="icon" type="image/png" href="/static/pwa/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/static/pwa/icons/icon-192.png">
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Create Meal Plan | Tapaulicious</title>
@@ -357,5 +362,12 @@
 
 </main>
 
+    <script>
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+            navigator.serviceWorker.register("/static/pwa/sw.js").catch(() => {});
+        });
+    }
+</script>
 </body>
 </html>

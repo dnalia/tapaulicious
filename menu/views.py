@@ -700,6 +700,21 @@ def checkout(request):
             messages.error(request, 'Please enter your delivery address.')
             return redirect('checkout')
 
+        payment_method = request.POST.get('payment_method', 'COD')
+        if payment_method not in ('COD', 'QR'):
+            payment_method = 'COD'
+
+        payment_proof = request.FILES.get('payment_proof')
+
+        # QR payment requires proof of payment before the order is submitted
+        if payment_method == 'QR' and not payment_proof:
+            messages.error(
+                request,
+                'Please upload your payment receipt for the QR payment, '
+                'or choose Cash on Delivery.'
+            )
+            return redirect('checkout')
+
         try:
             with transaction.atomic():
 
@@ -742,7 +757,8 @@ def checkout(request):
                 order = Order.objects.create(
                     buyer=buyer_profile,
                     delivery_address=delivery_address,
-                    payment_method='COD',
+                    payment_method=payment_method,
+                    payment_proof=payment_proof if payment_method == 'QR' else None,
                     status='Pending',
                     total_price=total_price
                 )
@@ -841,7 +857,11 @@ def checkout(request):
     return render(request, 'menu/checkout.html', {
         'checkout_items': checkout_items,
         'total_price': total_price,
-        'buyer_profile': buyer_profile
+        'buyer_profile': buyer_profile,
+        'seller_qrs': [
+            {'shop_name': s.shop_name, 'image': s.payment_qr.url}
+            for s in SellerProfile.objects.exclude(payment_qr='').exclude(payment_qr=None)
+        ],
     })
 
 
@@ -869,6 +889,24 @@ def seller_dashboard(request):
         'recent_meal_plans': meal_plans[:3],
         'meal_plan_count': meal_plans.count(),
     })
+
+@seller_required
+def verify_payment(request, order_id):
+    """Seller confirms the buyer's uploaded QR payment receipt."""
+    order = get_object_or_404(Order, id=order_id)
+
+    # Only sellers who have items in this order may verify it
+    if not order.items.filter(seller=request.seller).exists():
+        messages.error(request, 'This order is not yours to verify.')
+        return redirect('seller_orders')
+
+    if request.method == 'POST' and order.payment_method == 'QR' and order.payment_proof:
+        order.payment_verified = True
+        order.save(update_fields=['payment_verified'])
+        messages.success(request, f'Payment for order #{order.id} verified.')
+
+    return redirect('seller_orders')
+
 
 @seller_required
 def seller_orders(request):
@@ -988,7 +1026,11 @@ def seller_addfood(request):
 
 @seller_required
 def seller_shop_profile(request):
-    form = SellerProfileForm(request.POST or None, instance=request.seller)
+    form = SellerProfileForm(
+        request.POST or None,
+        request.FILES or None,
+        instance=request.seller
+    )
     if request.method == 'POST' and form.is_valid():
         form.save()
         messages.success(request, 'Shop profile updated!')

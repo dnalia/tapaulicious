@@ -641,7 +641,7 @@
                 <div class="form-error">Please check the highlighted fields and try again.</div>
             {% endif %}
 
-            <form method="POST">
+            <form method="POST" enctype="multipart/form-data">
                 {% csrf_token %}
 
                 <h2 class="form-section-title">Shop Information</h2>
@@ -681,6 +681,20 @@
                     {{ form.pickup_address }}
                     <small class="field-hint">Buyers who choose self-pickup will collect their orders here.</small>
                     {% for e in form.pickup_address.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+                </div>
+
+                <div class="form-group">
+                    <label>Payment QR Code</label>
+                    <p class="field-hint" style="margin-bottom:10px;">
+                        Upload your DuitNow / Touch 'n Go / bank QR code image.
+                        Buyers will scan it to pay you, then upload the payment receipt for you to verify.
+                    </p>
+                    {{ form.payment_qr }}
+                    {% if form.instance.payment_qr %}
+                        <img src="{{ form.instance.payment_qr.url }}" alt="Payment QR"
+                             style="width:180px;height:180px;object-fit:contain;border:2px solid #FFCA88;border-radius:12px;margin-top:10px;display:block;">
+                        <small class="field-hint">Current QR. Upload a new image to replace it.</small>
+                    {% endif %}
                 </div>
 
                 <div class="form-group">

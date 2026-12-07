@@ -29,6 +29,12 @@ class SellerProfile(models.Model):
     # Shop coordinates, captured via the GPS button on the profile page
     latitude = models.FloatField(null=True, blank=True)
     longitude = models.FloatField(null=True, blank=True)
+    # Seller's QR payment code image (e.g. DuitNow/TnG), shown to buyers at checkout
+    payment_qr = models.ImageField(
+        upload_to='payment_qr/',
+        blank=True,
+        null=True
+    )
 
     def __str__(self):
         return self.shop_name
@@ -83,7 +89,17 @@ class Order(models.Model):
 
     PAYMENT_METHOD_CHOICES = [
         ('COD', 'Cash on Delivery'),
+        ('QR', 'QR Payment'),
     ]
+
+    # Payment proof uploaded by the buyer (screenshot of bank/QR app receipt)
+    payment_proof = models.ImageField(
+        upload_to='payment_proofs/',
+        blank=True,
+        null=True
+    )
+    # True once the seller has verified the uploaded payment proof
+    payment_verified = models.BooleanField(default=False)
 
     buyer = models.ForeignKey(
         BuyerProfile,

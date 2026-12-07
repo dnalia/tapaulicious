@@ -500,6 +500,16 @@
             }
         }
 
+
+        .food-note {
+            font-size: 13px;
+            color: #8a7a3a;
+            background: var(--yellow);
+            border-radius: 10px;
+            padding: 8px 12px;
+            margin-top: 8px;
+            display: inline-block;
+        }
     </style>
 </head>
 
@@ -620,8 +630,31 @@
 
                 <div class="info-item">
                     <small>Payment Method</small>
-                    <p>{{ order.payment_method }}</p>
+                    <p>{% if order.payment_method == 'QR' %}QR Payment{% else %}Cash on Delivery{% endif %}</p>
                 </div>
+
+                {% if order.payment_method == 'QR' %}
+                <div class="info-item">
+                    <small>Payment Status</small>
+                    <p>
+                        {% if order.payment_verified %}
+                            <span style="color:#2b8a5c;font-weight:800;">✅ Verified by seller</span>
+                        {% else %}
+                            <span style="color:#b3822c;font-weight:800;">⏳ Awaiting seller verification</span>
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="info-item">
+                    <small>Your Payment Receipt</small>
+                    {% if order.payment_proof %}
+                        <img src="{{ order.payment_proof.url }}" alt="Your payment receipt"
+                             style="max-width:200px;border-radius:10px;border:2px solid var(--peach);margin-top:6px;">
+                    {% else %}
+                        <p>Not uploaded</p>
+                    {% endif %}
+                </div>
+                {% endif %}
 
                 <div class="info-item">
                     <small>Order Date</small>
@@ -673,6 +706,12 @@
                             <p class="food-quantity">
                                 Quantity: {{ item.quantity }}
                             </p>
+
+                            {% if item.special_instructions %}
+                                <p class="food-note">
+                                    📝 {{ item.special_instructions }}
+                                </p>
+                            {% endif %}
 
                         </div>
 

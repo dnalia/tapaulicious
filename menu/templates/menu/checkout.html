@@ -228,6 +228,97 @@
                 width: 92%;
             }
         }
+
+        .item-note {
+            font-size: 12px;
+            color: var(--muted);
+            background: var(--cream);
+            border-radius: 8px;
+            padding: 6px 10px;
+            margin-top: 6px;
+        }
+
+        .payment-choice {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px;
+            border: 2px solid #f0e6e6;
+            border-radius: 14px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .payment-choice:has(input:checked) {
+            border-color: var(--rose);
+            background: #fff5f5;
+        }
+
+        .payment-choice input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--rose);
+        }
+
+        .qr-divider {
+            border-top: 2px dashed var(--peach);
+            margin: 18px 0;
+        }
+
+        .qr-title {
+            font-size: 17px;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .qr-hint {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .qr-card {
+            display: inline-block;
+            text-align: center;
+            background: var(--cream);
+            border: 2px solid var(--peach);
+            border-radius: 14px;
+            padding: 14px;
+            margin: 10px 10px 10px 0;
+        }
+
+        .qr-card img {
+            width: 160px;
+            height: 160px;
+            object-fit: contain;
+            display: block;
+            border-radius: 8px;
+        }
+
+        .qr-card p {
+            margin-top: 8px;
+            font-size: 13px;
+        }
+
+        .qr-warning {
+            background: var(--yellow);
+            color: #8a7a3a;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        #qrPanel input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px dashed var(--peach);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 13px;
+            background: var(--cream);
+        }
     </style>
 </head>
 
@@ -282,15 +373,54 @@
 
                         <h2>💳 Payment Method</h2>
 
-                        <div class="payment-option">
+                        <label class="payment-option payment-choice">
+                            <input type="radio" name="payment_method" value="QR" checked>
+                            <div class="payment-icon">📱</div>
+                            <div>
+                                <strong>QR Payment</strong>
+                                <p>Scan the seller's QR, pay, then upload your payment receipt below.</p>
+                            </div>
+                        </label>
 
+                        <label class="payment-option payment-choice">
+                            <input type="radio" name="payment_method" value="COD">
                             <div class="payment-icon">💵</div>
-
                             <div>
                                 <strong>Cash on Delivery (COD)</strong>
                                 <p>Pay when your food is delivered.</p>
                             </div>
+                        </label>
 
+                        <div id="qrPanel">
+                            <div class="qr-divider"></div>
+                            <h3 class="qr-title">Scan &amp; Pay</h3>
+                            <p class="qr-hint">
+                                1. Scan the seller's QR below with your banking app<br/>
+                                2. Pay the exact total (RM {{ total_price }})<br/>
+                                3. Upload your payment receipt/screenshot before placing the order
+                            </p>
+
+                            {% for qr in seller_qrs %}
+                                <div class="qr-card">
+                                    <img src="{{ qr.image }}" alt="Payment QR for {{ qr.shop_name }}">
+                                    <p><strong>{{ qr.shop_name }}</strong></p>
+                                </div>
+                            {% empty %}
+                                <p class="qr-warning">
+                                    ⚠️ No seller has uploaded a QR code yet.
+                                    You can still pay with Cash on Delivery.
+                                </p>
+                            {% endfor %}
+
+                            <div class="form-group">
+                                <label for="payment_proof">
+                                    🧾 Upload Payment Receipt <span style="color:var(--rose);">*</span>
+                                </label>
+                                <input type="file" name="payment_proof" id="payment_proof" accept="image/*">
+                                <small class="qr-hint">
+                                    Screenshot of your payment confirmation. The seller will verify it.
+                                </small>
+                            </div>
                         </div>
 
                     </section>
@@ -315,6 +445,12 @@
                                 <p class="item-details">
                                     {{ item.quantity }} × RM {{ item.food.price }}
                                 </p>
+
+                                {% if item.note %}
+                                    <p class="item-note">
+                                        📝 {{ item.note }}
+                                    </p>
+                                {% endif %}
                             </div>
 
                             <span class="item-price">
@@ -360,5 +496,13 @@
         });
     }
 </script>
+<script>
+        function toggleQrPanel() {
+            const qr = document.querySelector('input[name="payment_method"]:checked').value === 'QR';
+            document.getElementById('qrPanel').style.display = qr ? '' : 'none';
+        }
+        document.querySelectorAll('input[name="payment_method"]').forEach(r => r.addEventListener('change', toggleQrPanel));
+        toggleQrPanel();
+    </script>
 </body>
 </html>

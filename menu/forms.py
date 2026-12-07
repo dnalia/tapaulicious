@@ -112,7 +112,7 @@ class FoodForm(forms.ModelForm):
 class SellerProfileForm(forms.ModelForm):
     class Meta:
         model = SellerProfile
-        fields = ['shop_name', 'phone_number', 'food_category',
+        fields = ['shop_name', 'phone_number', 'food_category', 'payment_qr',
                   'business_description', 'pickup_address', 'latitude', 'longitude']
         widgets = {
             'shop_name': forms.TextInput(attrs={'placeholder': 'e.g. Dapur Mak Mah'}),
@@ -123,6 +123,7 @@ class SellerProfileForm(forms.ModelForm):
             # Coordinates are filled by the "Use My Current Location" GPS button
             'latitude': forms.HiddenInput(),
             'longitude': forms.HiddenInput(),
+            'payment_qr': forms.FileInput(attrs={'accept': 'image/*'}),
         }
 
 

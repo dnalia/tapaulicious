@@ -481,6 +481,54 @@
                 padding: 17px;
             }
         }
+
+        .payment-proof-box {
+            background: var(--cream);
+            border: 2px solid var(--peach);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-top: 12px;
+        }
+
+        .payment-proof-box strong {
+            font-size: 13px;
+        }
+
+        .proof-image {
+            width: 100%;
+            max-width: 220px;
+            border-radius: 10px;
+            margin-top: 10px;
+            display: block;
+            border: 2px solid #f0e6e6;
+        }
+
+        .proof-status {
+            margin-top: 8px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .proof-status.verified { color: #2b8a5c; }
+        .proof-status.pending { color: #b3822c; }
+
+        .verify-btn {
+            margin-top: 10px;
+            background: var(--mint);
+            color: #2b5c4d;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-weight: 900;
+            font-size: 13px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+
+        .verify-btn:hover {
+            background: #9dd4c3;
+        }
     </style>
 </head>
 
@@ -702,6 +750,34 @@
                             <div class="special-instructions">
                                 <strong>📝 Buyer's Special Instructions</strong>
                                 <p>No special instructions provided.</p>
+                            </div>
+                        {% endif %}
+
+                        {% if item.order.payment_method == 'QR' %}
+                            <div class="payment-proof-box">
+                                <strong>💳 QR Payment Proof</strong>
+                                {% if item.order.payment_proof %}
+                                    <img src="{{ item.order.payment_proof.url }}"
+                                         alt="Payment receipt from buyer"
+                                         class="proof-image">
+                                    <p class="proof-status {% if item.order.payment_verified %}verified{% else %}pending{% endif %}">
+                                        {% if item.order.payment_verified %}
+                                            ✅ Payment verified
+                                        {% else %}
+                                            ⏳ Awaiting your verification
+                                        {% endif %}
+                                    </p>
+                                    {% if not item.order.payment_verified %}
+                                        <form method="POST" action="{% url 'verify_payment' item.order.id %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="verify-btn">
+                                                ✅ Verify Payment Received
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                {% else %}
+                                    <p>⚠️ Buyer selected QR payment but has not uploaded a receipt.</p>
+                                {% endif %}
                             </div>
                         {% endif %}
 

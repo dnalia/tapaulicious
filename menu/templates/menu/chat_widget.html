@@ -197,6 +197,7 @@
             method: 'POST',
             headers: {'Content-Type': 'application/json', 'X-CSRFToken': aiGetCookie('csrftoken')},
             credentials: 'same-origin',
+            redirect: 'error',
             body: JSON.stringify({message: text})
         })
         .then(r => r.text().then(t => ({status: r.status, text: t})))
@@ -208,11 +209,16 @@
                 aiAddMsg(res.reply, 'ai-msg-bot');
             } else if (res && res.error) {
                 aiAddMsg(res.error, 'ai-msg-bot');
-            } else if (status === 403) {
-                aiAddMsg('Session expired - please refresh the page and try again.', 'ai-msg-bot');
+            } else if (status === 403 || body.indexOf('sign') > -1 || body.indexOf('login') > -1) {
+                aiAddMsg('Please log in as a buyer first, then come back to chat!', 'ai-msg-bot');
             } else {
                 aiAddMsg('Assistant error (' + status + '). Please refresh and try again.', 'ai-msg-bot');
             }
+        })
+        .catch(() => {
+            typing.remove();
+            // redirect:'error' throws on login redirects too
+            aiAddMsg('Please log in as a buyer first, then come back to chat!', 'ai-msg-bot');
         })
         .catch(() => {
             typing.remove();

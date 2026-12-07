@@ -440,6 +440,10 @@ import urllib.error
 
 GEMINI_MODEL = 'gemini-2.0-flash'
 
+# Models to try, in order - Google renames/retires models over time, so if the
+# preferred one 404s we fall back to whatever flash model the key supports.
+GEMINI_FALLBACK_MODELS = ['gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-1.5-flash']
+
 CHAT_SYSTEM_PROMPT = (
     "You are the Tapaulicious food allergy assistant for a Malaysian homemade-food ordering app. "
     "You may ONLY discuss the menu data provided below - never invent dishes that are not listed. "
@@ -465,11 +469,11 @@ def _build_menu_context():
 
 
 def _call_gemini(api_key, user_message):
-    """Call the Gemini generateContent REST API and return the reply text."""
-    url = (
-        f"https://generativelanguage.googleapis.com/v1beta/models/"
-        f"{GEMINI_MODEL}:generateContent?key={api_key}"
-    )
+    """Call the Gemini generateContent REST API and return the reply text.
+
+    Tries the preferred model first, then falls back through GEMINI_FALLBACK_MODELS
+    so the chat keeps working when Google retires a model name.
+    """
     payload = {
         "system_instruction": {"parts": [{"text": CHAT_SYSTEM_PROMPT}]},
         "contents": [
@@ -479,15 +483,30 @@ def _call_gemini(api_key, user_message):
         ],
         "generationConfig": {"temperature": 0.4, "maxOutputTokens": 300},
     }
-    req = urllib.request.Request(
-        url,
-        data=_json.dumps(payload).encode('utf-8'),
-        headers={'Content-Type': 'application/json'},
-        method='POST',
-    )
-    with urllib.request.urlopen(req, timeout=25) as resp:
-        data = _json.loads(resp.read().decode('utf-8'))
-    return data['candidates'][0]['content']['parts'][0]['text']
+    body = _json.dumps(payload).encode('utf-8')
+
+    last_error = None
+    for model in [GEMINI_MODEL] + GEMINI_FALLBACK_MODELS:
+        url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{model}:generateContent?key={api_key}"
+        )
+        req = urllib.request.Request(
+            url,
+            data=body,
+            headers={'Content-Type': 'application/json'},
+            method='POST',
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                data = _json.loads(resp.read().decode('utf-8'))
+            return data['candidates'][0]['content']['parts'][0]['text']
+        except urllib.error.HTTPError as e:
+            last_error = e
+            if e.code == 404:
+                continue  # model name not available for this key - try next
+            raise
+    raise last_error
 
 
 @login_required(login_url='buyer')

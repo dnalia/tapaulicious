@@ -343,7 +343,7 @@
             </div>
         {% endif %}
 
-        <form method="POST">
+        <form method="POST" enctype="multipart/form-data">
             {% csrf_token %}
 
             <div class="checkout-layout">
@@ -397,7 +397,8 @@
                             <p class="qr-hint">
                                 1. Scan the seller's QR below with your banking app<br/>
                                 2. Pay the exact total (RM {{ total_price }})<br/>
-                                3. Upload your payment receipt/screenshot before placing the order
+                                3. Upload your payment receipt/screenshot and place the order<br/>
+                                4. The seller verifies your payment, then starts preparing your food ✅
                             </p>
 
                             {% for qr in seller_qrs %}
@@ -407,8 +408,8 @@
                                 </div>
                             {% empty %}
                                 <p class="qr-warning">
-                                    ⚠️ No seller has uploaded a QR code yet.
-                                    You can still pay with Cash on Delivery.
+                                    ⚠️ The seller(s) in this order haven't uploaded a QR code yet.
+                                    Please pay with Cash on Delivery instead.
                                 </p>
                             {% endfor %}
 

@@ -854,14 +854,19 @@ def checkout(request):
         )
         return redirect('view_cart')
 
+    # Only show QR codes for the sellers actually in this cart
+    cart_seller_ids = {item['food'].seller_id for item in checkout_items if item['food'].seller_id}
+    seller_qrs = [
+        {'shop_name': s.shop_name, 'image': s.payment_qr.url}
+        for s in SellerProfile.objects.filter(id__in=cart_seller_ids)
+        if s.payment_qr
+    ]
+
     return render(request, 'menu/checkout.html', {
         'checkout_items': checkout_items,
         'total_price': total_price,
         'buyer_profile': buyer_profile,
-        'seller_qrs': [
-            {'shop_name': s.shop_name, 'image': s.payment_qr.url}
-            for s in SellerProfile.objects.exclude(payment_qr='').exclude(payment_qr=None)
-        ],
+        'seller_qrs': seller_qrs,
     })
 
 

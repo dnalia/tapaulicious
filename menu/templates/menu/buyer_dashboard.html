@@ -623,8 +623,21 @@
             }
         }
 
+        .search-row {
+            display: flex;
+            gap: 12px;
+            align-items: stretch;
+            flex-wrap: wrap;
+        }
+
+        .search-row .search-box {
+            flex: 1;
+            min-width: 220px;
+            margin: 15px 0 45px;
+        }
+
         .nearme-btn {
-            margin-left: auto;
+            margin: 15px 0 45px;
             background: var(--mint);
             color: #2b5c4d;
             border: none;
@@ -835,10 +848,12 @@
         {% endif %}
 
         <!-- SEARCH -->
-        <div class="search-box">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="foodSearch"
-                   placeholder="Search for your favourite homemade food...">
+        <div class="search-row">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="foodSearch"
+                       placeholder="Search for your favourite homemade food...">
+            </div>
             <button type="button" class="nearme-btn" id="nearMeBtn" onclick="findNearMe()">
                 📍 Near Me
             </button>

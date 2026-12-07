@@ -12,6 +12,9 @@ class BuyerProfile(models.Model):
         blank=True,
         null=True
     )
+    # Last known location, used for the "Near Me" distance sort
+    latitude = models.FloatField(null=True, blank=True)
+    longitude = models.FloatField(null=True, blank=True)
 
     def __str__(self):
         return self.user.username
@@ -23,6 +26,9 @@ class SellerProfile(models.Model):
     food_category = models.CharField(max_length=100)
     business_description = models.TextField()
     pickup_address = models.TextField()
+    # Shop coordinates, captured via the GPS button on the profile page
+    latitude = models.FloatField(null=True, blank=True)
+    longitude = models.FloatField(null=True, blank=True)
 
     def __str__(self):
         return self.shop_name

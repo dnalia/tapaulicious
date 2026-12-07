@@ -18,6 +18,8 @@ from decimal import Decimal, InvalidOperation
 from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
 from functools import wraps
 import uuid
 
@@ -426,6 +428,28 @@ def buyer_dashboard(request):
         'category_filter': category_filter,
         'categories': Food.CATEGORY_CHOICES,
     })
+
+
+@login_required(login_url='buyer')
+@require_POST
+def save_buyer_location(request):
+    """Store the buyer's last known GPS location for the Near Me sort."""
+    buyer_profile = BuyerProfile.objects.filter(user=request.user).first()
+
+    if buyer_profile is None:
+        return JsonResponse({'ok': False}, status=403)
+
+    try:
+        lat = float(request.POST.get('latitude'))
+        lng = float(request.POST.get('longitude'))
+    except (TypeError, ValueError):
+        return JsonResponse({'ok': False, 'error': 'invalid coordinates'}, status=400)
+
+    buyer_profile.latitude = lat
+    buyer_profile.longitude = lng
+    buyer_profile.save(update_fields=['latitude', 'longitude'])
+
+    return JsonResponse({'ok': True})
 
 
 # BUYER PROFILE

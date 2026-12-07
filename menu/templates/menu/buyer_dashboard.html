@@ -622,6 +622,59 @@
                 font-size: 21px;
             }
         }
+
+        .nearme-btn {
+            margin-left: auto;
+            background: var(--mint);
+            color: #2b5c4d;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 22px;
+            font-weight: 900;
+            font-size: 13px;
+            cursor: pointer;
+            font-family: inherit;
+            white-space: nowrap;
+            transition: 0.3s;
+        }
+
+        .nearme-btn:hover {
+            background: #9dd4c3;
+        }
+
+        .nearme-btn:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .sort-nearme {
+            background: var(--yellow);
+            color: var(--dark);
+            border: none;
+            padding: 9px 16px;
+            border-radius: 20px;
+            font-weight: 900;
+            font-size: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+
+        .sort-nearme.active {
+            background: var(--rose);
+            color: white;
+        }
+
+        .distance-badge {
+            display: inline-block;
+            background: var(--yellow);
+            color: #8a7a3a;
+            font-size: 11px;
+            font-weight: 900;
+            padding: 4px 10px;
+            border-radius: 12px;
+            margin-top: 8px;
+        }
     </style>
 </head>
 
@@ -736,7 +789,11 @@
             <span class="search-icon">🔍</span>
             <input type="text" id="foodSearch"
                    placeholder="Search for your favourite homemade food...">
+            <button type="button" class="nearme-btn" id="nearMeBtn" onclick="findNearMe()">
+                📍 Near Me
+            </button>
         </div>
+        <small id="nearMeStatus" style="display:none;margin-top:8px;color:var(--muted);font-weight:700;"></small>
 
         <!-- FOOD CATEGORIES -->
         <section class="categories-section" id="categories">
@@ -787,6 +844,10 @@
                         Popular Homemade Meals
                     {% endif %}
                 </h2>
+                <button type="button" class="sort-nearme" id="sortNearMe"
+                        onclick="toggleNearMeSort()" style="display:none;">
+                    ↕️ Sort: Nearest First
+                </button>
             </div>
 
             <div class="food-grid" id="foodGrid">
@@ -808,7 +869,9 @@
                              data-category="{{ food.category|lower }}"
                              data-seller="{{ food.seller.shop_name|lower }}"
                              data-description="{{ food.description|lower }}"
-                             data-price="{{ food.price|floatformat:2 }}">
+                             data-price="{{ food.price|floatformat:2 }}"
+                             data-lat="{{ food.seller.latitude|default_if_none:'' }}"
+                             data-lng="{{ food.seller.longitude|default_if_none:'' }}">
 
                             <h3>{{ food.food_name }}</h3>
 
@@ -882,6 +945,107 @@
 
     <!-- LIVE SEARCH SCRIPT -->
     <script>
+
+        // ===== NEAR ME (distance sort) =====
+        let buyerLat = null, buyerLng = null, nearMeSortOn = false;
+
+        function haversineKm(lat1, lng1, lat2, lng2) {
+            const R = 6371, toRad = d => d * Math.PI / 180;
+            const dLat = toRad(lat2 - lat1), dLng = toRad(lng2 - lng1);
+            const a = Math.sin(dLat/2)**2 +
+                      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                      Math.sin(dLng/2)**2;
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        }
+
+        function findNearMe() {
+            const btn = document.getElementById('nearMeBtn');
+            const status = document.getElementById('nearMeStatus');
+            if (!navigator.geolocation) {
+                status.style.display = '';
+                status.textContent = 'Your browser does not support location.';
+                return;
+            }
+            btn.disabled = true;
+            status.style.display = '';
+            status.textContent = 'Getting your location...';
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    buyerLat = pos.coords.latitude;
+                    buyerLng = pos.coords.longitude;
+                    btn.disabled = false;
+                    document.getElementById('sortNearMe').style.display = '';
+
+                    // persist so the server can use it later
+                    fetch("{% url 'save_buyer_location' %}", {
+                        method: 'POST',
+                        headers: {'X-CSRFToken': getCookie('csrftoken')},
+                        body: new URLSearchParams({
+                            latitude: buyerLat, longitude: buyerLng,
+                            csrfmiddlewaretoken: getCookie('csrftoken')
+                        })
+                    }).catch(() => {});
+
+                    showDistances();
+                    if (!nearMeSortOn) toggleNearMeSort();
+                    status.textContent = 'Sorted by distance from you!';
+                    setTimeout(() => { status.style.display = 'none'; }, 3000);
+                },
+                (err) => {
+                    btn.disabled = false;
+                    status.textContent = 'Location denied: ' + err.message + ' - allow location permission and try again.';
+                },
+                { enableHighAccuracy: true, timeout: 15000 }
+            );
+        }
+
+        function showDistances() {
+            if (buyerLat === null) return;
+            document.querySelectorAll('.food-card').forEach(function(card) {
+                const info = card.querySelector('.food-info');
+                const lat = parseFloat(info.dataset.lat), lng = parseFloat(info.dataset.lng);
+                let badge = card.querySelector('.distance-badge');
+                if (isNaN(lat) || isNaN(lng)) {
+                    if (badge) badge.remove();
+                    return;
+                }
+                const km = haversineKm(buyerLat, buyerLng, lat, lng);
+                if (!badge) {
+                    badge = document.createElement('span');
+                    badge.className = 'distance-badge';
+                    info.querySelector('h3').after(badge);
+                }
+                badge.textContent = km < 1 ? (km*1000).toFixed(0) + ' m away' : km.toFixed(1) + ' km away';
+                card.dataset.km = km;
+            });
+        }
+
+        function toggleNearMeSort() {
+            const btn = document.getElementById('sortNearMe');
+            const grid = document.getElementById('foodGrid');
+            const cards = Array.from(grid.querySelectorAll('.food-card'));
+            if (!nearMeSortOn) {
+                cards.sort((a, b) => parseFloat(a.dataset.km || 1e9) - parseFloat(b.dataset.km || 1e9));
+                nearMeSortOn = true;
+                btn.classList.add('active');
+                btn.textContent = 'Sorted: Nearest First';
+            } else {
+                cards.sort((a, b) => parseFloat(a.dataset.origIdx) - parseFloat(b.dataset.origIdx));
+                nearMeSortOn = false;
+                btn.classList.remove('active');
+                btn.textContent = 'Sort: Nearest First';
+            }
+            cards.forEach(c => grid.appendChild(c));
+        }
+
+        // remember original card order for un-sorting
+        document.querySelectorAll('#foodGrid .food-card').forEach((c, i) => c.dataset.origIdx = i);
+
+        function getCookie(name) {
+            const m = document.cookie.match('(^|;)\\s*' + name + '=([^;]+)');
+            return m ? m.pop() : '';
+        }
+
         const searchInput = document.getElementById('foodSearch');
         const foodCards = document.querySelectorAll('.food-card');
         const noResults = document.getElementById('noResults');

@@ -502,6 +502,28 @@
                 width: 100%;
             }
         }
+
+        .gps-btn {
+            background: var(--rose);
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 22px;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+
+        .gps-btn:hover {
+            background: #c85e5e;
+        }
+
+        .gps-btn:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
     </style>
 </head>
 
@@ -661,6 +683,25 @@
                     {% for e in form.pickup_address.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
                 </div>
 
+                <div class="form-group">
+                    <label>Shop Location on Map <span class="required">*</span></label>
+                    <p class="field-hint" style="margin-bottom:10px;">
+                        Tap the button to let buyers find your shop with "Near Me" search.
+                    </p>
+                    <button type="button" class="gps-btn" id="gpsBtn" onclick="captureLocation()">
+                        📍 Use My Current Location
+                    </button>
+                    <small class="field-hint" id="gpsStatus" style="display:block;margin-top:8px;">
+                        {% if form.instance.latitude and form.instance.longitude %}
+                            ✅ Location saved ({{ form.instance.latitude|floatformat:4 }}, {{ form.instance.longitude|floatformat:4 }})
+                        {% else %}
+                            ⚠️ No location set yet — buyers can't find you via Near Me.
+                        {% endif %}
+                    </small>
+                    {{ form.latitude }}
+                    {{ form.longitude }}
+                </div>
+
                 <div class="form-buttons">
                     <a href="{% url 'seller_dashboard' %}" class="cancel-btn">Cancel</a>
                     <button type="submit" class="submit-btn">Save Changes</button>
@@ -677,6 +718,31 @@
         window.addEventListener("load", () => {
             navigator.serviceWorker.register("/static/pwa/sw.js").catch(() => {});
         });
+    }
+</script>
+<script>
+    function captureLocation() {
+        const btn = document.getElementById('gpsBtn');
+        const status = document.getElementById('gpsStatus');
+        if (!navigator.geolocation) {
+            status.textContent = '❌ Geolocation is not supported by this browser.';
+            return;
+        }
+        btn.disabled = true;
+        status.textContent = '⏳ Getting your location...';
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                document.getElementById('id_latitude').value = pos.coords.latitude.toFixed(6);
+                document.getElementById('id_longitude').value = pos.coords.longitude.toFixed(6);
+                status.textContent = '✅ Location captured! Click Save Changes to store it.';
+                btn.disabled = false;
+            },
+            (err) => {
+                status.textContent = '❌ Could not get location: ' + err.message + ' (allow location permission and try again)';
+                btn.disabled = false;
+            },
+            { enableHighAccuracy: true, timeout: 15000 }
+        );
     }
 </script>
 </body>

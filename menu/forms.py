@@ -113,13 +113,16 @@ class SellerProfileForm(forms.ModelForm):
     class Meta:
         model = SellerProfile
         fields = ['shop_name', 'phone_number', 'food_category',
-                  'business_description', 'pickup_address']
+                  'business_description', 'pickup_address', 'latitude', 'longitude']
         widgets = {
             'shop_name': forms.TextInput(attrs={'placeholder': 'e.g. Dapur Mak Mah'}),
             'phone_number': forms.TextInput(attrs={'placeholder': 'e.g. 012-3456789'}),
             'food_category': forms.TextInput(attrs={'placeholder': 'e.g. Kuih, rice meals, baked goods'}),
             'business_description': forms.Textarea(attrs={'rows': 4, 'placeholder': 'Tell buyers about your homemade food...'}),
             'pickup_address': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Where buyers can collect their orders'}),
+            # Coordinates are filled by the "Use My Current Location" GPS button
+            'latitude': forms.HiddenInput(),
+            'longitude': forms.HiddenInput(),
         }
 
 

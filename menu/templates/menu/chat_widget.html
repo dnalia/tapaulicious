@@ -196,12 +196,23 @@
         fetch("{% url 'buyer_chat' %}", {
             method: 'POST',
             headers: {'Content-Type': 'application/json', 'X-CSRFToken': aiGetCookie('csrftoken')},
+            credentials: 'same-origin',
             body: JSON.stringify({message: text})
         })
-        .then(r => r.json())
-        .then(res => {
+        .then(r => r.text().then(t => ({status: r.status, text: t})))
+        .then(({status, text: body}) => {
             typing.remove();
-            aiAddMsg(res.ok ? res.reply : (res.error || 'Something went wrong.'), 'ai-msg-bot');
+            let res = null;
+            try { res = JSON.parse(body); } catch (e) { /* non-JSON response */ }
+            if (res && res.ok) {
+                aiAddMsg(res.reply, 'ai-msg-bot');
+            } else if (res && res.error) {
+                aiAddMsg(res.error, 'ai-msg-bot');
+            } else if (status === 403) {
+                aiAddMsg('Session expired - please refresh the page and try again.', 'ai-msg-bot');
+            } else {
+                aiAddMsg('Assistant error (' + status + '). Please refresh and try again.', 'ai-msg-bot');
+            }
         })
         .catch(() => {
             typing.remove();

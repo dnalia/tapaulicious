@@ -18,6 +18,7 @@ urlpatterns = [
     path('buyer/meal_plan', views.meal_plan, name='meal_plan'),
     path('my-orders/', views.my_orders, name='my_orders'),
     path('my-orders/<int:order_id>/', views.order_details, name='order_details'),
+    path('my-orders/<int:order_id>/receipt/', views.order_receipt, name='order_receipt'),
     path('buyer-profile/delete/', views.delete_buyer_account, name='delete_buyer_account'),
     
     #seller

@@ -21,6 +21,11 @@ from django.utils import timezone
 from functools import wraps
 import uuid
 
+import io
+from django.http import HttpResponse
+from django.template.loader import get_template
+from xhtml2pdf import pisa
+
 def seller_required(view):
     @wraps(view)
     def wrapper(request, *args, **kwargs):
@@ -495,6 +500,60 @@ def my_orders(request):
 
 
 @login_required(login_url='buyer')
+def order_receipt(request, order_id):
+    """Downloadable PDF receipt, available only after the seller approves the order."""
+    buyer_profile = BuyerProfile.objects.filter(user=request.user).first()
+
+    if buyer_profile is None:
+        return redirect('buyer')
+
+    order = get_object_or_404(
+        Order.objects.prefetch_related('items__food'),
+        id=order_id,
+        buyer=buyer_profile
+    )
+
+    # Gate: every item must have been accepted (or already completed) by the seller.
+    # Rejected items are excluded from the receipt totals.
+    items = list(order.items.all())
+    rejected = [it for it in items if it.seller_status == 'Rejected']
+    receipt_items = [it for it in items if it.seller_status != 'Rejected']
+    approved = bool(receipt_items) and all(
+        it.seller_status in ('Accepted', 'Processing', 'Completed')
+        for it in receipt_items
+    )
+
+    if not approved:
+        messages.warning(
+            request,
+            'Your receipt will be available once the seller approves your order.'
+        )
+        return redirect('order_details', order_id=order.id)
+
+    items_total = sum(it.price * it.quantity for it in receipt_items)
+
+    for it in receipt_items:
+        it.line_total = it.price * it.quantity
+
+    template = get_template('menu/receipt.html')
+    html = template.render({
+        'order': order,
+        'items': receipt_items,
+        'rejected_items': rejected,
+        'items_total': items_total,
+        'generated_at': timezone.now(),
+    }, request=request)
+
+    response = HttpResponse(content_type='application/pdf')
+    response['Content-Disposition'] = (
+        f'attachment; filename="tapaulicious-receipt-order-{order.id}.pdf"'
+    )
+    pisa.CreatePDF(io.BytesIO(html.encode('utf-8')), dest=response)
+
+    return response
+
+
+@login_required(login_url='buyer')
 def order_details(request, order_id):
     buyer_profile = BuyerProfile.objects.filter(user=request.user).first()
 
@@ -518,9 +577,17 @@ def order_details(request, order_id):
     }
     order.status_index = STATUS_STEPS.get(order.status, 0)
 
+    # Receipt unlocks only when the seller has accepted every item
+    items = list(order.items.all())
+    receipt_available = bool(items) and all(
+        it.seller_status in ('Accepted', 'Processing', 'Completed')
+        for it in items
+    )
+
     return render(request, 'menu/order_details.html', {
         'buyer_profile': buyer_profile,
-        'order': order
+        'order': order,
+        'receipt_available': receipt_available,
     })
 
 @login_required(login_url='buyer')

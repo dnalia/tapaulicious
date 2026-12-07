@@ -1,5 +1,7 @@
 asgiref==3.13.0
+cloudinary==1.47.0
 Django==6.1.4
+django-cloudinary-storage==0.3.0
 gunicorn==23.0.0
 pillow==13.0.0
 sqlparse==0.6.1

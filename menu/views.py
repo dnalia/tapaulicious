@@ -977,6 +977,24 @@ def seller_orders(request):
             order_item.seller_status = new_status
             order_item.save(update_fields=['seller_status'])
 
+            # Keep the parent order's status in sync with its items so the
+            # buyer's tracking timeline actually progresses
+            order = order_item.order
+            item_statuses = list(order.items.values_list('seller_status', flat=True))
+            if all(s == 'Completed' for s in item_statuses):
+                order.status = 'Completed'
+            elif 'Cancelled' in item_statuses and all(
+                s in ('Cancelled', 'Rejected') for s in item_statuses
+            ):
+                order.status = 'Cancelled'
+            elif 'Processing' in item_statuses:
+                order.status = 'Processing'
+            elif 'Accepted' in item_statuses:
+                order.status = 'Accepted'
+            else:
+                order.status = 'Pending'
+            order.save(update_fields=['status'])
+
             messages.success(
                 request,
                 f'Order #{order_item.order.id} updated to {new_status}.'

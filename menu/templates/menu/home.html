@@ -287,7 +287,8 @@
 
         .steps-container {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(auto-fit, minmax(230px, 260px));
+            justify-content: center;
             gap: 25px;
             max-width: 1100px;
             margin: 40px auto 0;

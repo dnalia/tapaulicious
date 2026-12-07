@@ -689,7 +689,9 @@
                         Upload your DuitNow / Touch 'n Go / bank QR code image.
                         Buyers will scan it to pay you, then upload the payment receipt for you to verify.
                     </p>
-                    {{ form.payment_qr }}
+                    <input type="file" name="payment_qr" id="qrInput"
+                           accept="image/*" onchange="instantUploadQr(this)">
+                    <small class="field-hint" id="qrUploadStatus" style="display:block;margin-top:6px;"></small>
                     {% if form.instance.payment_qr %}
                         <img src="{{ form.instance.payment_qr.url }}" alt="Payment QR"
                              style="width:180px;height:180px;object-fit:contain;border:2px solid #FFCA88;border-radius:12px;margin-top:10px;display:block;">
@@ -735,6 +737,34 @@
     }
 </script>
 <script>
+    function instantUploadQr(input) {
+        const status = document.getElementById('qrUploadStatus');
+        if (!input.files || !input.files[0]) return;
+        const data = new FormData();
+        data.append('payment_qr', input.files[0]);
+        status.textContent = 'Uploading QR...';
+        fetch("{% url 'upload_payment_qr' %}", {
+            method: 'POST',
+            headers: {'X-CSRFToken': getCsrf()},
+            body: data
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.ok) {
+                status.textContent = '✅ QR saved! Buyers can now pay you by QR.';
+                location.reload();
+            } else {
+                status.textContent = '❌ Upload failed: ' + (res.error || 'try again');
+            }
+        })
+        .catch(() => { status.textContent = '❌ Upload failed - check your connection.'; });
+    }
+
+    function getCsrf() {
+        const m = document.cookie.match('(^|;)\s*csrftoken=([^;]+)');
+        return m ? m.pop() : '';
+    }
+
     function captureLocation() {
         const btn = document.getElementById('gpsBtn');
         const status = document.getElementById('gpsStatus');

@@ -1041,6 +1041,16 @@
         // remember original card order for un-sorting
         document.querySelectorAll('#foodGrid .food-card').forEach((c, i) => c.dataset.origIdx = i);
 
+        // Auto-restore: if the buyer has a saved location, apply distances immediately on page load
+        (function autoLoadLocation() {
+            {% if buyer_profile.latitude and buyer_profile.longitude %}
+            buyerLat = {{ buyer_profile.latitude|floatformat:6 }};
+            buyerLng = {{ buyer_profile.longitude|floatformat:6 }};
+            document.getElementById('sortNearMe').style.display = '';
+            showDistances();
+            {% endif %}
+        })();
+
         function getCookie(name) {
             const m = document.cookie.match('(^|;)\\s*' + name + '=([^;]+)');
             return m ? m.pop() : '';

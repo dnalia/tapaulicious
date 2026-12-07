@@ -891,6 +891,22 @@ def seller_dashboard(request):
     })
 
 @seller_required
+@require_POST
+def upload_payment_qr(request):
+    """Instantly save the seller's payment QR the moment a file is chosen."""
+    qr = request.FILES.get('payment_qr')
+    if not qr:
+        return JsonResponse({'ok': False, 'error': 'no file'}, status=400)
+    if not qr.content_type.startswith('image/'):
+        return JsonResponse({'ok': False, 'error': 'not an image'}, status=400)
+
+    request.seller.payment_qr = qr
+    request.seller.save(update_fields=['payment_qr'])
+
+    return JsonResponse({'ok': True, 'url': request.seller.payment_qr.url})
+
+
+@seller_required
 def verify_payment(request, order_id):
     """Seller confirms the buyer's uploaded QR payment receipt."""
     order = get_object_or_404(Order, id=order_id)

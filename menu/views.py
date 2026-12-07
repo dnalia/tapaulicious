@@ -438,11 +438,10 @@ import urllib.request
 import urllib.error
 
 
-GEMINI_MODEL = 'gemini-2.0-flash'
-
-# Models to try, in order - Google renames/retires models over time, so if the
-# preferred one 404s we fall back to whatever flash model the key supports.
-GEMINI_FALLBACK_MODELS = ['gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-1.5-flash']
+# AI chat backend: Groq (free, OpenAI-compatible API, no billing required).
+# Get a key at https://console.groq.com/keys and set GROQ_API_KEY env var.
+GROQ_MODEL = 'llama-3.3-70b-versatile'
+GROQ_FALLBACK_MODELS = ['llama-3.1-8b-instant']
 
 CHAT_SYSTEM_PROMPT = (
     "You are the Tapaulicious food allergy assistant for a Malaysian homemade-food ordering app. "
@@ -468,43 +467,42 @@ def _build_menu_context():
     return "\n".join(lines) if lines else "(no food currently available)"
 
 
-def _call_gemini(api_key, user_message):
-    """Call the Gemini generateContent REST API and return the reply text.
+def _call_ai(api_key, user_message):
+    """Call the Groq chat completions API and return the reply text.
 
-    Tries the preferred model first, then falls back through GEMINI_FALLBACK_MODELS
-    so the chat keeps working when Google retires a model name.
+    Tries the preferred model first, then falls back so the chat keeps
+    working if a model name changes.
     """
-    payload = {
-        "system_instruction": {"parts": [{"text": CHAT_SYSTEM_PROMPT}]},
-        "contents": [
-            {"role": "user", "parts": [{"text": _build_menu_context()}]},
-            {"role": "model", "parts": [{"text": "Understood, I will answer using only this menu."}]},
-            {"role": "user", "parts": [{"text": user_message}]},
-        ],
-        "generationConfig": {"temperature": 0.4, "maxOutputTokens": 300},
-    }
-    body = _json.dumps(payload).encode('utf-8')
-
     last_error = None
-    for model in [GEMINI_MODEL] + GEMINI_FALLBACK_MODELS:
-        url = (
-            f"https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{model}:generateContent?key={api_key}"
-        )
+    for model in [GROQ_MODEL] + GROQ_FALLBACK_MODELS:
+        payload = {
+            "model": model,
+            "messages": [
+                {"role": "system", "content": CHAT_SYSTEM_PROMPT},
+                {"role": "user", "content": "MENU DATA:\n" + _build_menu_context()},
+                {"role": "assistant", "content": "Understood, I will answer using only this menu."},
+                {"role": "user", "content": user_message},
+            ],
+            "temperature": 0.4,
+            "max_tokens": 300,
+        }
         req = urllib.request.Request(
-            url,
-            data=body,
-            headers={'Content-Type': 'application/json'},
+            "https://api.groq.com/openai/v1/chat/completions",
+            data=_json.dumps(payload).encode('utf-8'),
+            headers={
+                'Content-Type': 'application/json',
+                'Authorization': f'Bearer {api_key}',
+            },
             method='POST',
         )
         try:
             with urllib.request.urlopen(req, timeout=25) as resp:
                 data = _json.loads(resp.read().decode('utf-8'))
-            return data['candidates'][0]['content']['parts'][0]['text']
+            return data['choices'][0]['message']['content']
         except urllib.error.HTTPError as e:
             last_error = e
-            if e.code == 404:
-                continue  # model name not available for this key - try next
+            if e.code in (404, 400) and 'model' in str(e.read().decode('utf-8', 'replace')).lower():
+                continue  # model name not available - try next
             raise
     raise last_error
 
@@ -521,7 +519,7 @@ def buyer_chat(request):
     if not message or len(message) > 500:
         return JsonResponse({'ok': False, 'error': 'Please send a short question.'}, status=400)
 
-    api_key = os.environ.get('GEMINI_API_KEY', '')
+    api_key = os.environ.get('GROQ_API_KEY', '')
     if not api_key:
         return JsonResponse({
             'ok': False,
@@ -529,7 +527,7 @@ def buyer_chat(request):
         }, status=503)
 
     try:
-        reply = _call_gemini(api_key, message)
+        reply = _call_ai(api_key, message)
         return JsonResponse({'ok': True, 'reply': reply})
     except urllib.error.HTTPError as e:
         return JsonResponse({

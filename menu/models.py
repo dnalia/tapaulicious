@@ -58,6 +58,8 @@ class Food(models.Model):
 
     food_name = models.CharField(max_length=150)
     description = models.TextField()
+    # Ingredients list, used by the AI allergy assistant to answer buyer questions
+    ingredients = models.TextField(blank=True, help_text="Comma-separated: rice, egg, peanuts...")
     category = models.CharField(
         max_length=50,
         choices=CATEGORY_CHOICES

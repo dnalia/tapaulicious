@@ -101,12 +101,16 @@ class SellerSignupForm(UserCreationForm):
 class FoodForm(forms.ModelForm):
     class Meta:
         model = Food
-        fields = ['food_name', 'description', 'category', 'price', 'quantity', 'image']
+        fields = ['food_name', 'description', 'ingredients', 'category', 'price', 'quantity', 'image']
         widgets = {
             'food_name': forms.TextInput(attrs={'placeholder': 'e.g. Nasi Lemak Ayam Berempah'}),
             'description': forms.Textarea(attrs={'rows': 4, 'placeholder': 'Tell buyers what makes your food special...'}),
+            'ingredients': forms.Textarea(attrs={'rows': 2, 'placeholder': 'e.g. rice, sambal, egg, anchovies, peanuts (helps buyers with allergies)'}),
             'price': forms.NumberInput(attrs={'placeholder': '0.00', 'step': '0.01', 'min': '0'}),
             'quantity': forms.NumberInput(attrs={'min': '0'}),
+        }
+        labels = {
+            'ingredients': 'Ingredients (for the AI allergy assistant)',
         }
 
 class SellerProfileForm(forms.ModelForm):

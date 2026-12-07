@@ -430,6 +430,100 @@ def buyer_dashboard(request):
     })
 
 
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+import os
+import json as _json
+import urllib.request
+import urllib.error
+
+
+GEMINI_MODEL = 'gemini-2.0-flash'
+
+CHAT_SYSTEM_PROMPT = (
+    "You are the Tapaulicious food allergy assistant for a Malaysian homemade-food ordering app. "
+    "You may ONLY discuss the menu data provided below - never invent dishes that are not listed. "
+    "When a buyer asks about ingredients or allergens, answer based on the ingredients/description "
+    "fields for that dish, and always warn about common allergens (peanuts, tree nuts, eggs, milk, "
+    "soy, wheat/gluten, shellfish, fish, sesame). If the menu data does not state an ingredient, say "
+    "you are not certain and advise the buyer to message the seller directly. Keep answers short, "
+    "friendly and easy to read (max ~120 words). Reply in the same language the buyer uses."
+)
+
+
+def _build_menu_context():
+    """Compact list of available foods for the AI prompt."""
+    lines = []
+    for food in Food.objects.select_related('seller').filter(quantity__gt=0):
+        ingredients = food.ingredients or '(ingredients not listed - reason from the description only)'
+        lines.append(
+            f"- {food.food_name} by {food.seller.shop_name} "
+            f"[category: {food.category}] [ingredients: {ingredients}] "
+            f"[description: {food.description}]"
+        )
+    return "\n".join(lines) if lines else "(no food currently available)"
+
+
+def _call_gemini(api_key, user_message):
+    """Call the Gemini generateContent REST API and return the reply text."""
+    url = (
+        f"https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{GEMINI_MODEL}:generateContent?key={api_key}"
+    )
+    payload = {
+        "system_instruction": {"parts": [{"text": CHAT_SYSTEM_PROMPT}]},
+        "contents": [
+            {"role": "user", "parts": [{"text": _build_menu_context()}]},
+            {"role": "model", "parts": [{"text": "Understood, I will answer using only this menu."}]},
+            {"role": "user", "parts": [{"text": user_message}]},
+        ],
+        "generationConfig": {"temperature": 0.4, "maxOutputTokens": 300},
+    }
+    req = urllib.request.Request(
+        url,
+        data=_json.dumps(payload).encode('utf-8'),
+        headers={'Content-Type': 'application/json'},
+        method='POST',
+    )
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        data = _json.loads(resp.read().decode('utf-8'))
+    return data['candidates'][0]['content']['parts'][0]['text']
+
+
+@login_required(login_url='buyer')
+@require_POST
+def buyer_chat(request):
+    """AI assistant endpoint for buyer questions about ingredients/allergies."""
+    try:
+        message = (_json.loads(request.body.decode('utf-8')) or {}).get('message', '').strip()
+    except (ValueError, UnicodeDecodeError):
+        message = request.POST.get('message', '').strip()
+
+    if not message or len(message) > 500:
+        return JsonResponse({'ok': False, 'error': 'Please send a short question.'}, status=400)
+
+    api_key = os.environ.get('GEMINI_API_KEY', '')
+    if not api_key:
+        return JsonResponse({
+            'ok': False,
+            'error': 'The AI assistant is not configured yet. Please try again later.'
+        }, status=503)
+
+    try:
+        reply = _call_gemini(api_key, message)
+        return JsonResponse({'ok': True, 'reply': reply})
+    except urllib.error.HTTPError as e:
+        return JsonResponse({
+            'ok': False,
+            'error': f'AI service error ({e.code}). Please try again in a moment.'
+        }, status=502)
+    except Exception:
+        return JsonResponse({
+            'ok': False,
+            'error': 'Could not reach the AI assistant. Please try again.'
+        }, status=502)
+
+
 @login_required(login_url='buyer')
 @require_POST
 def save_buyer_location(request):

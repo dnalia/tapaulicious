@@ -20,6 +20,7 @@ urlpatterns = [
     path('my-orders/<int:order_id>/', views.order_details, name='order_details'),
     path('my-orders/<int:order_id>/receipt/', views.order_receipt, name='order_receipt'),
     path('buyer-location/', views.save_buyer_location, name='save_buyer_location'),
+    path('buyer-chat/', views.buyer_chat, name='buyer_chat'),
     path('buyer-profile/delete/', views.delete_buyer_account, name='delete_buyer_account'),
     
     #seller
